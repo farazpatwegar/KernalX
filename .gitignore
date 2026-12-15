@@ -1,11 +1,20 @@
 # Generated ISO and build artifacts
 output/*.iso
 output/*.iso.*
+/live-image-arm64.iso
+/live-image-arm64.iso.*
 *.hybrid.iso
 *.img
 *.raw
 
-# Live-build generated directories
+# Live-build generated configuration and work directories
+/config/binary
+/config/bootstrap
+/config/chroot
+/config/common
+/config/source
+/binary/
+/chroot/
 .chroot/
 .binary/
 .build/
