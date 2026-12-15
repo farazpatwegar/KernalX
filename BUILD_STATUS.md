@@ -1,16 +1,16 @@
 # Build status
 
-Updated: 2026-12-15 (full pre-build recheck, 16:09 +05:30)
+Updated: 2026-12-15 (full pre-build recheck, 16:20 +05:30)
 
 ## Current state
 
 - Phases 1–4 have historical evidence in `logs/system-audit.log`, `logs/phase3-install.log`, and `logs/phase4-dev-manager-test.log`. Current checks confirm Debian 13 ARM64 and all 13 build-host dependencies installed.
-- The earlier DNS failure was caused by sandbox network isolation: sandboxed `getent`, DNS and HTTPS calls failed, while host-level checks show the DHCP-provided resolvers and gateway are healthy. No network configuration was changed. The live resolver is managed by `dhcpcd` on `enp0s1`; NetworkManager and systemd-resolved are not installed/active.
+- The earlier DNS failure was caused by sandbox network isolation: sandboxed `getent`, DNS and HTTPS calls failed, while host-level checks show the DHCP-provided resolvers and gateway are healthy. No network configuration was changed. The live resolver is managed by `dhcpcd` on `enp0s1`; NetworkManager and systemd-resolved are not installed/active. Detailed evidence: `logs/network-diagnostics-20261215-1616.log`.
 - Phase 4 Developer Manager acceptance passes: all 16 profile candidate/simulation checks, interactive/help/list/status, cancellation, network/disk failures, already-installed and conflict checks, logging, repeatability, and unchanged package database. Current run: `logs/phase4-dev-manager-test-20261215-1540.log`.
 - Phase 5 desktop configuration is staged for new live users through `/etc/skel`; Xfce 4.20, X11, LightDM autologin, Nord GTK styling, Papirus, JetBrains Mono, Plank startup, Thunar/GVfs, NetworkManager applet, PipeWire audio, and Xfce power/notification integration are selected.
 - Phase 6 original KernelX branding is staged for desktop, login screen, OS release/system information, GRUB, and Plymouth. Continuation review found GRUB themes referenced a missing `splash.png`; `scripts/apply-branding.sh` now stages the KernelX wallpaper at that path, and validation checks both references and image parity.
 - Phase 7 live-build inputs are configured by `auto/config`: Debian 13 Trixie, ARM64, UEFI GRUB, live account `kernelx`, persistence readiness, systemd, ISO image, and XZ level 3 SquashFS. Debian Installer is disabled because a compatible ARM64 installer flow is not established.
-- Phase 8 passes in `logs/prebuild-validation-20261215-1608.log`: package candidates, clean target APT simulation, shell syntax/modes, XML/SVG, GRUB splash references, staged developer profiles, isolated `lb config`, all host dependencies, and resource checks. This validates build inputs, not a built ISO or UEFI boot. The APT simulation is preserved separately in `logs/apt-target-simulation-20261215-1608.log`.
+- Phase 8 passes in `logs/prebuild-validation-20261215-1618.log`: package candidates, clean target APT simulation, shell syntax/modes, XML/SVG, GRUB splash references, staged developer profiles, isolated `lb config`, all host dependencies, and resource checks. This validates build inputs, not a built ISO or UEFI boot. The APT simulation is preserved separately in `logs/apt-target-simulation-20261215-1618.log`.
 - Phase 9 package/service choices are minimized and the resource/performance report separates measurements from expected effects. Target runtime performance is not measured.
 - Phase 10 release documentation and checklist are complete for pre-build status.
 - ISO generation has not started. `output/KernelX-OS-1.0.0-arm64.iso` does not exist.

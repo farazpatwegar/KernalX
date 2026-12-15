@@ -1,0 +1,60 @@
+KernelX pre-build validation (non-generating): 2026-12-15T16:18:34+05:30
+PASS: Host platform Debian GNU/Linux 13 (trixie); arm64
+PASS: Expected ISO does not exist
+PASS: Required live-build configuration and package lists exist
+PASS: Bootloader, live user, desktop, networking, persistence, manager, and branding inputs exist
+PASS: GRUB theme splash references resolve to the reproducibly staged PNG
+PASS: Developer manager and all optional profile manifests match their staged copies
+APT ARM64 candidate: live-boot                      1:20250815~deb13u1 (all)
+APT ARM64 candidate: live-config                    11.0.5 (all)
+APT ARM64 candidate: network-manager                1.52.1-1 (arm64)
+APT ARM64 candidate: sudo                           1.9.16p2-3+deb13u5 (arm64)
+APT ARM64 candidate: xfce4                          4.20.1 (all)
+APT ARM64 candidate: xserver-xorg-core              2:21.1.16-1.3+deb13u4 (arm64)
+APT ARM64 candidate: xserver-xorg-input-libinput    1.5.0-1 (arm64)
+APT ARM64 candidate: xserver-xorg-video-fbdev       1:0.5.0-2+b2 (arm64)
+APT ARM64 candidate: xauth                          1:1.1.2-1.1 (arm64)
+APT ARM64 candidate: xcvt                           0.1.3-1 (arm64)
+APT ARM64 candidate: libgl1-mesa-dri                25.0.7-2+deb13u1 (arm64)
+APT ARM64 candidate: gvfs                           1.57.2-2+deb13u1 (arm64)
+APT ARM64 candidate: thunar-volman                  4.20.0-1 (arm64)
+APT ARM64 candidate: lightdm                        1.32.0-6+deb13u1 (arm64)
+APT ARM64 candidate: lightdm-gtk-greeter            2.0.9-1+b2 (arm64)
+APT ARM64 candidate: xfce4-power-manager            4.20.0-1 (arm64)
+APT ARM64 candidate: xfce4-notifyd                  0.9.7-2 (arm64)
+APT ARM64 candidate: xfce4-terminal                 1.1.4-1 (arm64)
+APT ARM64 candidate: network-manager-gnome          1.36.0-3 (arm64)
+APT ARM64 candidate: mate-polkit                    1.26.1-4+b2 (arm64)
+APT ARM64 candidate: pipewire-audio                 1.4.2-1 (all)
+APT ARM64 candidate: pavucontrol                    6.1-1 (arm64)
+APT ARM64 candidate: plank                          0.11.89-6+b1 (arm64)
+APT ARM64 candidate: papirus-icon-theme             20250501-1 (all)
+APT ARM64 candidate: fonts-jetbrains-mono           2.304+ds-5 (all)
+APT ARM64 candidate: greybird-gtk-theme             3.23.3-1 (all)
+APT ARM64 candidate: plymouth                       24.004.60-5 (arm64)
+APT ARM64 candidate: plymouth-themes                24.004.60-5 (arm64)
+PASS: Optional development environments are excluded from the ISO package lists
+PASS: Clean-target APT dependency simulation completed without installation (matching apt-recommends=false)
+PASS: Shell syntax and executable modes are valid
+PASS: XML and SVG documents parse
+[2026-12-15 16:18:36] lb config noauto --mode debian --distribution trixie --architectures arm64 --binary-image iso --bootloaders grub-efi --debian-installer none --archive-areas main contrib non-free-firmware --apt-recommends false --apt-indices false --apt-source-archives false --cache-packages true --cache-indices true --chroot-filesystem squashfs --chroot-squashfs-compression-type xz --chroot-squashfs-compression-level 3 --initsystem systemd --linux-packages linux-image --uefi-secure-boot auto --iso-application KernelX OS --iso-publisher KernelX OS Project --iso-volume KERNELX_1_0_0_ARM64 --bootappend-live boot=live components quiet splash username=kernelx hostname=kernelx user-fullname=\"KernelX Live User\" locales=en_US.UTF-8 timezone=UTC keyboard-layouts=us persistence
+P: Updating config tree for a debian/trixie/arm64 system
+P: Symlinking hooks...
+PASS: live-build configuration resolves ARM64, ISO, UEFI GRUB, and SquashFS
+Host architecture: arm64
+installed	live-build
+installed	debootstrap
+installed	xorriso
+installed	squashfs-tools
+installed	grub-efi-arm64-bin
+installed	grub-common
+installed	dosfstools
+installed	mtools
+installed	rsync
+installed	build-essential
+installed	git
+installed	curl
+installed	ca-certificates
+Build resources: 52.0 GiB free disk, 3.8 GiB RAM, 4 CPU threads
+PASS: Available resources were measured; ISO generation was not started
+Validation complete. Log: /home/debian/KernelX/logs/prebuild-validation-20261215-1618.log
