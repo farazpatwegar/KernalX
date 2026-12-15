@@ -1,0 +1,64 @@
+KernelX final pre-build host inspection: 2026-12-15T16:27:33+05:30
+Linux debian-pc 6.12.121+deb13-arm64 #1 SMP Debian 6.12.121-1 (2026-12-06) aarch64 GNU/Linux
+MemTotal:        6060104 kB
+Architecture:                            aarch64
+CPU op-mode(s):                          64-bit
+Byte Order:                              Little Endian
+CPU(s):                                  4
+On-line CPU(s) list:                     0-3
+Vendor ID:                               Apple
+Model name:                              -
+Model:                                   0
+Thread(s) per core:                      1
+Core(s) per socket:                      4
+Socket(s):                               1
+Stepping:                                0x0
+BogoMIPS:                                48.00
+Flags:                                   fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 asimddp sha512 asimdfhm dit uscat ilrcpc flagm sb paca pacg dcpodp flagm2 frint i8mm bf16 bti
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-3
+Vulnerability Gather data sampling:      Not affected
+Vulnerability Indirect target selection: Not affected
+Vulnerability Itlb multihit:             Not affected
+Vulnerability L1tf:                      Not affected
+Vulnerability Mds:                       Not affected
+Vulnerability Meltdown:                  Not affected
+Vulnerability Mmio stale data:           Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Not affected
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Vulnerable
+Vulnerability Spectre v1:                Mitigation; __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; CSV2, but not BHB
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Not affected
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/vda3      ext4   59G  3.6G   52G   7% /
+NAME    SIZE TYPE FSTYPE MOUNTPOINTS
+vda      64G disk        
+├─vda1   16M part        
+├─vda2  977M part vfat   /boot/efi
+├─vda3 59.7G part ext4   /
+└─vda4  3.3G part swap   [SWAP]
+
+Git status
+## main...origin/main
+?? logs/system-resources-final-20261215-162733.log
+
+Package/dependency verification
+Host architecture: arm64
+installed	live-build
+installed	debootstrap
+installed	xorriso
+installed	squashfs-tools
+installed	grub-efi-arm64-bin
+installed	grub-common
+installed	dosfstools
+installed	mtools
+installed	rsync
+installed	build-essential
+installed	git
+installed	curl
+installed	ca-certificates

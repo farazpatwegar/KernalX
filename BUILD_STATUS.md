@@ -31,3 +31,37 @@ Updated: 2026-12-15 (full pre-build recheck, 16:20 +05:30)
 4. No disk installer is configured; compatibility remains unverified.
 
 The expected image path is `output/KernelX-OS-1.0.0-arm64.iso`. This repository is at a configuration-complete, pre-build state, not an ISO release. DNS is healthy outside the sandbox; no network repair or ISO build command was run.
+
+## Final pre-build verification — 2026-12-15 16:27 +05:30
+
+- Fresh host inspection: Debian 13 Trixie, ARM64/aarch64, kernel `6.12.121+deb13-arm64`, 4 online CPU threads, 64 GiB virtual disk (59 GiB mounted root), 51.9 GiB free project space, and `MemTotal=6,060,104 KiB`. The host exceeds the required `4,194,304 KiB` threshold by 1,865,800 KiB; RAM is no longer a blocker.
+- `scripts/dependency-check.sh` passed: all 13 declared build-host dependencies are installed.
+- `scripts/validate-prebuild.sh` passed against the actual project tree. All 28 direct target packages resolve to ARM64/`all` candidates; clean APT target simulation has no removals and no disallowed development toolchain; shell syntax/modes, XML/SVG, staged developer-manager/profile parity, and isolated `lb config` checks passed.
+- Configuration review confirms Debian Trixie ARM64 ISO, GRUB EFI with secure-boot auto configuration, XZ level 3 SquashFS, systemd, live user `kernelx`, persistence boot option, and Debian Installer disabled. Xfce/X11, LightDM autologin, NetworkManager, PipeWire, Nord/Papirus/JetBrains Mono/Plank desktop inputs and KernelX desktop/login/OS-release/GRUB/Plymouth branding inputs are staged. Both GRUB themes resolve to the staged KernelX wallpaper.
+- Git baseline before creating these reports was clean at `b1ab3fd` (`main` tracking `origin/main`). Three new timestamped validation logs are now untracked: `logs/system-resources-final-20261215-162733.log`, `logs/prebuild-final-20261215-162733.log`, and `logs/apt-target-simulation-final-20261215-162733.log`.
+- No ISO exists. No `lb build`, `sudo ./build/build-iso.sh --generate`, package installation, or project-file deletion/overwrite was performed.
+
+## Remaining gates
+
+1. Explicit approval is still required before ISO generation.
+2. ISO contents, checksum, ARM64 UEFI boot, desktop/runtime integrations, persistence, and target performance cannot be verified until after an approved build.
+3. Debian Installer remains disabled pending separate compatibility validation.
+
+This run supersedes earlier resource snapshots in the historical entries above; current measured RAM and disk both pass the project build guards.
+
+## Autologin and validator follow-up — 2026-12-15 16:34 +05:30
+
+- Ripgrep is installed (`ripgrep 14.1.1-1+b4`) and available from the current `PATH` (`/usr/bin/rg` and `/bin/rg`; the Codex runtime also resolves its bundled `rg`). The reported `rg: command not found` could not be reproduced in this environment; no host package installation or PATH mutation was needed. It is now explicitly declared as a project host dependency in the follow-up below.
+- The validator expected the literal setting `autologin-user=kernelx`. It already existed in the `[Seat:*]` section of `config/includes.chroot/etc/lightdm/lightdm.conf.d/50-kernelx-live.conf`; the check passes. LightDM also specifies immediate autologin (`autologin-user-timeout=0`) and the Xfce session.
+- `config/package-lists/base.list` includes `live-config`; `auto/config` passes `boot=live components username=kernelx` and the quoted full name. Debian Live's `components` option runs all components, including user-setup, and `username=` selects the live account. The GRUB/live-build output keeps the full-name quotes correctly escaped. The validator now checks these source settings, LightDM seat/user/timeout/session, and the serialized and parsed isolated `config/binary` boot line. No `auto/config` setting needed changing.
+- Final shell syntax checks passed for all project shell entry points. The complete `scripts/validate-prebuild.sh` passed, including package candidates/simulation, XML/SVG, staged integrations, and isolated live-build configuration.
+- Timestamped logs: `logs/prebuild-environment-20261215-163429.log`, `logs/shell-syntax-20261215-163429.log`, `logs/prebuild-validation-20261215-163429.log`, and `logs/apt-target-simulation-20261215-163429.log`.
+- No ISO was generated. First-boot behavior is configured and statically validated; actual graphical boot confirmation remains pending an ISO and a later approved boot test.
+
+## Final issue fixes and rerun — 2026-12-15 16:36 +05:30
+
+- Ripgrep is now explicitly declared as a host-only build dependency in `config/package-lists/build-host.list`, `scripts/dependency-check.sh`, and `scripts/install-build-dependencies.sh`. The validator reports a clear missing-ripgrep prerequisite before running checks. The current host already had ripgrep installed and in `PATH`; no package installation or PATH mutation was needed.
+- The validator now checks the full live account/autologin configuration: `live-config` is selected; `boot=live components username=kernelx` is configured; generated `config/binary` preserves and parses the quoted live-user full name; and LightDM has `[Seat:*]`, `autologin-user=kernelx`, zero timeout, and `user-session=xfce`. `auto/config` did not require a change; its existing escaped fullname is required to preserve quotes in generated live-build config.
+- Shell syntax checks for all scripts/config entry points passed. `scripts/dependency-check.sh` reports all 14 build-host dependencies installed. The complete non-generating validator passed, including 28 target package candidates, clean APT simulation, and isolated live-build configuration.
+- Final logs: `logs/prebuild-environment-20261215-163600.log`, `logs/shell-syntax-20261215-163600.log`, `logs/prebuild-validation-20261215-163600.log`, `logs/apt-target-simulation-20261215-163600.log`.
+- ISO generation was not run. First-boot configuration is validated statically; actual graphical autologin still needs a boot test after ISO generation is separately approved.

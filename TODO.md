@@ -21,3 +21,28 @@
 4. Measure ISO size and target runtime performance; decide about installer compatibility after separate validation.
 
 The expected output is `output/KernelX-OS-1.0.0-arm64.iso`. No ISO exists and no ISO generation command has been run.
+
+## Final pre-build verification update — 2026-12-15 16:27 +05:30
+
+- [x] Current host resource gates: ARM64, 4 CPU threads, 51.9 GiB free disk, `MemTotal=6,060,104 KiB` (threshold: 4,194,304 KiB).
+- [x] All 13 host build dependencies installed; complete non-generating pre-build validator passed, including 28 ARM64/`all` target candidates, clean target APT simulation, desktop/branding/GRUB checks, and isolated ARM64 UEFI live-build configuration.
+- [x] Timestamped evidence saved to `logs/system-resources-final-20261215-162733.log`, `logs/prebuild-final-20261215-162733.log`, and `logs/apt-target-simulation-final-20261215-162733.log`.
+- [ ] Await explicit approval before ISO generation. Then verify resulting ISO/checksum, ARM64 UEFI boot, live desktop integrations, persistence, and performance.
+- [ ] Installer support remains unverified and disabled.
+
+The earlier note that the guest was below the RAM minimum is historical and superseded by this measurement. No build was started.
+
+## Autologin validation follow-up — 2026-12-15 16:34 +05:30
+
+- [x] Confirmed ripgrep package and PATH availability; no host installation was needed. The project host dependency declaration was added in the final issue-fix follow-up below.
+- [x] Confirmed `live-config` plus `boot=live components username=kernelx` creates the selected live account, and LightDM has matching immediate Xfce autologin settings.
+- [x] Strengthened `scripts/validate-prebuild.sh` to check these settings and the actual generated/parsed isolated live-build boot command line. Full validator and shell syntax checks pass.
+- [x] Saved timestamped environment, syntax, pre-build, and APT simulation logs (listed in `BUILD_STATUS.md`).
+- [ ] After separate ISO-generation approval, verify actual first-boot graphical autologin. No ISO generation was performed in this validation pass.
+
+## Final issue fixes and rerun — 2026-12-15 16:36 +05:30
+
+- [x] Added `ripgrep` to host build dependency metadata, verification, and installation helper; the validator now reports clearly if `rg` is missing. It was already installed and in PATH on this host.
+- [x] Strengthened user/autologin validation through the generated live-build config and matching LightDM settings; the existing boot configuration already sets up `kernelx` using live-config.
+- [x] Shell syntax, all 14 build dependencies, and the complete non-generating validator pass. Timestamped logs are listed in `BUILD_STATUS.md`.
+- [ ] Actual first-boot GUI login remains to be confirmed after separately approved ISO generation.

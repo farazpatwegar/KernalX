@@ -1,0 +1,19 @@
+Ripgrep preflight: 2026-12-15T16:32:35+05:30
+PATH=/home/debian/.codex/packages/app-server-daemon/releases/0.177.4-aarch64-unknown-linux-musl/codex-path:/home/debian/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games
+rg is /home/debian/.codex/packages/app-server-daemon/releases/0.177.4-aarch64-unknown-linux-musl/codex-path/rg
+rg is /usr/bin/rg
+rg is /bin/rg
+ripgrep 16.0.0 (rev 669cb4c755)
+install ok installed 14.1.1-1+b4
+
+Autologin validator expression: PASS
+Live account boot settings: boot=live
+components
+username=kernelx
+user-fullname=\"KernelX Live User\"
+LightDM seat settings:
+[Seat:*]
+autologin-user=kernelx
+autologin-user-timeout=0
+user-session=xfce
+greeter-session=lightdm-gtk-greeter

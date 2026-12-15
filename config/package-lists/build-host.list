@@ -12,3 +12,4 @@ build-essential
 git
 curl
 ca-certificates
+ripgrep

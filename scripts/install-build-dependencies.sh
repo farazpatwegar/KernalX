@@ -5,7 +5,7 @@ LOG_DIR="$ROOT_DIR/logs"
 mkdir -p "$LOG_DIR"
 LOG_FILE="$LOG_DIR/dependency-install-$(date +%Y%m%d-%H%M%S).log"
 exec > >(tee -a "$LOG_FILE") 2>&1
-packages=(live-build debootstrap xorriso squashfs-tools grub-efi-arm64-bin grub-common dosfstools mtools rsync build-essential git curl ca-certificates)
+packages=(live-build debootstrap xorriso squashfs-tools grub-efi-arm64-bin grub-common dosfstools mtools rsync build-essential git curl ca-certificates ripgrep)
 [ "$(dpkg --print-architecture)" = arm64 ] || { echo 'This build dependency set is intended for ARM64.' >&2; exit 1; }
 if [ "$EUID" -eq 0 ]; then APT=(apt-get); elif command -v sudo >/dev/null 2>&1; then APT=(sudo apt-get); else echo 'Need root or sudo. Run from an administrator account.' >&2; exit 1; fi
 missing=()

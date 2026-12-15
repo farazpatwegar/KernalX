@@ -33,3 +33,13 @@ Tests are configuration and package simulations, not a substitute for a booted-i
 - The final validator passed against the actual project tree after the RAM guard wording change. It confirms all 28 target package candidates, a clean APT simulation, host dependencies, generated ARM64/UEFI/SquashFS config, and 52 GiB actual project disk free. Logs: `logs/prebuild-validation-20261215-1618.log` and `logs/apt-target-simulation-20261215-1618.log`.
 - Full raw DNS, gateway, IPv4/IPv6, HTTPS, APT source and candidate evidence is preserved in `logs/network-diagnostics-20261215-1616.log`.
 - The build script compares `/proc/meminfo` `MemTotal` against 4,194,304 KiB (4 GiB). Current guest `MemTotal` is 4,007,372 KiB, short by 186,932 KiB (182.6 MiB). QEMU/OVMF is visible, but the UTM allocation slider is not accessible from the guest. The threshold is a conservative project guard, not a measured build requirement. On an 8 GB Mac, if the UTM slider is at 4096 MiB, 4352 MiB is a possible first setting only if host memory headroom is adequate; verify `MemTotal` after restart and avoid a default 6 GiB allocation.
+
+## Final pre-build verification — 2026-12-15 16:27 +05:30
+
+- Host: Debian GNU/Linux 13 (Trixie), ARM64/aarch64, kernel `6.12.121+deb13-arm64`; 4 online CPU threads; `MemTotal=6,060,104 KiB` (passes the `4,194,304 KiB` minimum); 51.9 GiB free on the project filesystem.
+- All 13 dependencies in `config/package-lists/build-host.list` are installed; `scripts/dependency-check.sh` passed.
+- `scripts/validate-prebuild.sh` passed. It resolved all 28 direct target packages to ARM64/`all` candidates and completed a clean APT simulation without removals or prohibited development toolchain packages. Shell syntax/modes, XML/SVG, GRUB splash references and image parity, staged manager/profile parity, and isolated `lb config` checks passed.
+- Configuration inspection confirmed Debian Trixie ARM64 ISO, UEFI GRUB (secure boot auto), XZ level 3 SquashFS, systemd, `kernelx` live account and persistence option, staged Xfce/X11 and LightDM desktop integration, and staged KernelX branding for desktop/login/OS release/GRUB/Plymouth. Debian Installer is disabled.
+- Logs: `logs/system-resources-final-20261215-162733.log`, `logs/prebuild-final-20261215-162733.log`, `logs/apt-target-simulation-final-20261215-162733.log`.
+- Git baseline was clean at commit `b1ab3fd`; only the three newly created logs are untracked artifacts. No ISO generation command, package installation, deletion, or overwrite occurred.
+- Remaining: wait for explicit ISO-generation approval; after that, verify ISO contents/checksum, ARM64 UEFI boot, desktop/runtime behavior, persistence, and performance. Installer compatibility remains unverified.

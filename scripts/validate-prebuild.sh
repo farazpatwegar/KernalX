@@ -9,6 +9,8 @@ exec > >(tee "$log") 2>&1
 fail() { echo "FAIL: $*" >&2; exit 1; }
 pass() { echo "PASS: $*"; }
 echo "KernelX pre-build validation (non-generating): $(date -Is)"
+command -v rg >/dev/null 2>&1 || fail 'ripgrep (rg) is required on PATH; install the ripgrep build-host dependency'
+pass "ripgrep available at $(command -v rg)"
 [[ "$(dpkg --print-architecture)" == arm64 ]] || fail 'host architecture is not ARM64'
 . /etc/os-release
 [[ "${VERSION_CODENAME:-}" == trixie ]] || fail 'host is not Debian 13 Trixie'
@@ -29,7 +31,14 @@ for file in \
   config/includes.chroot/usr/lib/os-release config/includes.chroot/usr/local/bin/kernelx-dev; do
   [[ -s "$ROOT_DIR/$file" ]] || fail "missing staged integration: $file"
 done
-rg -q 'autologin-user=kernelx' "$ROOT_DIR/config/includes.chroot/etc/lightdm/lightdm.conf.d/50-kernelx-live.conf" || fail 'live user autologin is not configured'
+lightdm_live_config="$ROOT_DIR/config/includes.chroot/etc/lightdm/lightdm.conf.d/50-kernelx-live.conf"
+rg -Fq '[Seat:*]' "$lightdm_live_config" || fail 'LightDM live seat is not configured'
+rg -Fq 'autologin-user=kernelx' "$lightdm_live_config" || fail 'live user autologin is not configured'
+rg -Fq 'autologin-user-timeout=0' "$lightdm_live_config" || fail 'live user autologin is not immediate'
+rg -Fq 'user-session=xfce' "$lightdm_live_config" || fail 'LightDM live user session is not Xfce'
+rg -Fq 'live-config' "$ROOT_DIR/config/package-lists/base.list" || fail 'live-config user setup package is not selected'
+rg -Fq 'boot=live components quiet splash username=kernelx' "$ROOT_DIR/auto/config" || fail 'live user creation is not enabled on the live boot command line'
+rg -Fq 'user-fullname=\"KernelX Live User\"' "$ROOT_DIR/auto/config" || fail 'live user full name is not correctly quoted in the boot command line'
 rg -q 'persistence' "$ROOT_DIR/auto/config" || fail 'persistence readiness boot option is missing'
 rg -q 'NetworkManager.service' "$ROOT_DIR/config/hooks/live/0100-kernelx-desktop.hook.chroot" || fail 'NetworkManager is not enabled in target'
 pass 'Bootloader, live user, desktop, networking, persistence, manager, and branding inputs exist'
@@ -89,6 +98,9 @@ rg -q 'LB_IMAGE_TYPE="iso"' "$tmp/config/binary" || fail 'binary image is not IS
 rg -q 'LB_BOOTLOADERS="grub-efi"' "$tmp/config/binary" || fail 'UEFI GRUB bootloader not selected'
 rg -q 'LB_CHROOT_FILESYSTEM="squashfs"' "$tmp/config/chroot" || fail 'SquashFS not selected'
 rg -q 'LB_UEFI_SECURE_BOOT="auto"' "$tmp/config/binary" || fail 'UEFI support configuration not selected'
+rg -Fq 'LB_BOOTAPPEND_LIVE="boot=live components quiet splash username=kernelx' "$tmp/config/binary" || fail 'generated live boot command line does not create the kernelx user'
+rg -Fq 'user-fullname=\"KernelX Live User\"' "$tmp/config/binary" || fail 'generated live boot command line does not preserve the live user full name'
+bash -c 'source "$1"; [[ "$LB_BOOTAPPEND_LIVE" == *username=kernelx* && "$LB_BOOTAPPEND_LIVE" == *"user-fullname=\"KernelX Live User\""* ]]' _ "$tmp/config/binary" || fail 'generated live boot command line does not parse to the intended live user settings'
 pass 'live-build configuration resolves ARM64, ISO, UEFI GRUB, and SquashFS'
 # Build-host prerequisites, resources, and selected package summary.
 "$ROOT_DIR/scripts/dependency-check.sh"
