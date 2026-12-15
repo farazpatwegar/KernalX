@@ -23,3 +23,8 @@ State preserved:
 8.0K	binary
 1.2G	cache
 4.0K	.build
+
+Final non-generating validation: PASS (logs/prebuild-validation-squashfs-20261215-165640.log)
+Shell syntax: PASS (logs/shell-syntax-squashfs-20261215-165640.log)
+APT target simulation: PASS (logs/apt-target-simulation-squashfs-20261215-165640.log)
+No ISO build or build-state cleanup was performed.

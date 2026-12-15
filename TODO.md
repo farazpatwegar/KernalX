@@ -53,3 +53,5 @@ The earlier note that the guest was below the RAM minimum is historical and supe
 - [x] Replaced the nonempty level with an empty reset value while retaining XZ; added tool-capability/configuration checks to the non-generating validator.
 - [x] Documented state reuse and approval-required cleanup recovery; no build state was removed.
 - [ ] Retry the gated ISO build only after approval. If retained state cannot resume, stop and request approval before cleaning it.
+
+- [x] Final shell syntax and complete non-generating pre-build validation passed with existing build state retained. Final timestamped evidence is listed in `BUILD_STATUS.md`.
