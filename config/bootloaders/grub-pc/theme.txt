@@ -1,0 +1,20 @@
+# Used by Debian live-build for GRUB EFI (including ARM64).
+title-text: "KernelX OS"
+desktop-image: "splash.png"
+title-color: "#88c0d0"
+title-font: "DejaVu Sans Regular 16"
+message-color: "#eceff4"
+message-bg-color: "#2e3440"
+terminal-box: "#3b4252"
+terminal-font: "DejaVu Sans Mono Regular 14"
++ boot_menu {
+  left = 15%
+  top = 32%
+  width = 70%
+  height = 48%
+  item_color = "#d8dee9"
+  selected_item_color = "#88c0d0"
+  item_font = "DejaVu Sans Regular 16"
+  item_height = 36
+  item_spacing = 8
+}

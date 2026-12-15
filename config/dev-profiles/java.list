@@ -1,0 +1,5 @@
+# Debian OpenJDK plus Maven and Gradle (Debian's Gradle may lag upstream).
+# kernelx-min-disk-mb: 1800
+openjdk-21-jdk
+maven
+gradle

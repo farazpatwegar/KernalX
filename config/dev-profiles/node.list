@@ -1,0 +1,4 @@
+# Node.js and npm from Debian 13 ARM64 repositories.
+# kernelx-min-disk-mb: 1200
+nodejs
+npm

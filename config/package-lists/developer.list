@@ -1,0 +1,2 @@
+# Optional developer environments are managed by kernelx-dev after installation.
+# Keep this target package list empty so the base ISO remains small.

@@ -1,0 +1,14 @@
+# Build host dependencies only; never copied into the live image.
+live-build
+debootstrap
+xorriso
+squashfs-tools
+grub-efi-arm64-bin
+grub-common
+dosfstools
+mtools
+rsync
+build-essential
+git
+curl
+ca-certificates

@@ -1,0 +1,26 @@
+# Curated Xfce desktop; excludes xfce4-goodies to avoid a broad plugin bundle.
+# NetworkManager and live boot packages are supplied by base.list.
+xfce4
+xserver-xorg-core
+xserver-xorg-input-libinput
+xserver-xorg-video-fbdev
+xauth
+xcvt
+libgl1-mesa-dri
+gvfs
+thunar-volman
+lightdm
+lightdm-gtk-greeter
+xfce4-power-manager
+xfce4-notifyd
+xfce4-terminal
+network-manager-gnome
+mate-polkit
+pipewire-audio
+pavucontrol
+plank
+papirus-icon-theme
+fonts-jetbrains-mono
+greybird-gtk-theme
+plymouth
+plymouth-themes

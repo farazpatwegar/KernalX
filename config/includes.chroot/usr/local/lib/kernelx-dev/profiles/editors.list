@@ -1,0 +1,4 @@
+# Optional editors; users may choose either or both after installing KernelX OS.
+# kernelx-min-disk-mb: 500
+neovim
+vim

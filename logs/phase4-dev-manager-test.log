@@ -1,0 +1,395 @@
+KernelX Developer Manager acceptance checks: 2026-12-15T11:52:13+05:30
+PASS: shell syntax
+FAIL: status output
++ MANAGER=/home/debian/KernelX/scripts/dev/kernelx-dev
+++ mktemp -d
++ TEST_DIR=/tmp/tmp.DpodpqavqB
++ trap 'rm -rf "$TEST_DIR"' EXIT
+++ date -Is
++ echo 'KernelX Developer Manager acceptance checks: 2026-12-15T11:52:23+05:30'
+KernelX Developer Manager acceptance checks: 2026-12-15T11:52:23+05:30
++ before=/tmp/tmp.DpodpqavqB/packages.before
++ after=/tmp/tmp.DpodpqavqB/packages.after
++ dpkg-query -W '-f=${binary:Package} ${db:Status-Abbrev}\n'
++ sort
++ for test_script in "$ROOT_DIR"/scripts/dev/*.sh "$MANAGER" "$ROOT_DIR/scripts/stage-dev-manager.sh" "$ROOT_DIR/scripts/test-dev-manager.sh"
++ bash -n /home/debian/KernelX/scripts/dev/android.sh
++ for test_script in "$ROOT_DIR"/scripts/dev/*.sh "$MANAGER" "$ROOT_DIR/scripts/stage-dev-manager.sh" "$ROOT_DIR/scripts/test-dev-manager.sh"
++ bash -n /home/debian/KernelX/scripts/dev/common.sh
++ for test_script in "$ROOT_DIR"/scripts/dev/*.sh "$MANAGER" "$ROOT_DIR/scripts/stage-dev-manager.sh" "$ROOT_DIR/scripts/test-dev-manager.sh"
++ bash -n /home/debian/KernelX/scripts/dev/cpp.sh
++ for test_script in "$ROOT_DIR"/scripts/dev/*.sh "$MANAGER" "$ROOT_DIR/scripts/stage-dev-manager.sh" "$ROOT_DIR/scripts/test-dev-manager.sh"
++ bash -n /home/debian/KernelX/scripts/dev/docker.sh
++ for test_script in "$ROOT_DIR"/scripts/dev/*.sh "$MANAGER" "$ROOT_DIR/scripts/stage-dev-manager.sh" "$ROOT_DIR/scripts/test-dev-manager.sh"
++ bash -n /home/debian/KernelX/scripts/dev/editors.sh
++ for test_script in "$ROOT_DIR"/scripts/dev/*.sh "$MANAGER" "$ROOT_DIR/scripts/stage-dev-manager.sh" "$ROOT_DIR/scripts/test-dev-manager.sh"
++ bash -n /home/debian/KernelX/scripts/dev/github-cli.sh
++ for test_script in "$ROOT_DIR"/scripts/dev/*.sh "$MANAGER" "$ROOT_DIR/scripts/stage-dev-manager.sh" "$ROOT_DIR/scripts/test-dev-manager.sh"
++ bash -n /home/debian/KernelX/scripts/dev/go.sh
++ for test_script in "$ROOT_DIR"/scripts/dev/*.sh "$MANAGER" "$ROOT_DIR/scripts/stage-dev-manager.sh" "$ROOT_DIR/scripts/test-dev-manager.sh"
++ bash -n /home/debian/KernelX/scripts/dev/java.sh
++ for test_script in "$ROOT_DIR"/scripts/dev/*.sh "$MANAGER" "$ROOT_DIR/scripts/stage-dev-manager.sh" "$ROOT_DIR/scripts/test-dev-manager.sh"
++ bash -n /home/debian/KernelX/scripts/dev/node.sh
++ for test_script in "$ROOT_DIR"/scripts/dev/*.sh "$MANAGER" "$ROOT_DIR/scripts/stage-dev-manager.sh" "$ROOT_DIR/scripts/test-dev-manager.sh"
++ bash -n /home/debian/KernelX/scripts/dev/php.sh
++ for test_script in "$ROOT_DIR"/scripts/dev/*.sh "$MANAGER" "$ROOT_DIR/scripts/stage-dev-manager.sh" "$ROOT_DIR/scripts/test-dev-manager.sh"
++ bash -n /home/debian/KernelX/scripts/dev/pipx.sh
++ for test_script in "$ROOT_DIR"/scripts/dev/*.sh "$MANAGER" "$ROOT_DIR/scripts/stage-dev-manager.sh" "$ROOT_DIR/scripts/test-dev-manager.sh"
++ bash -n /home/debian/KernelX/scripts/dev/pnpm.sh
++ for test_script in "$ROOT_DIR"/scripts/dev/*.sh "$MANAGER" "$ROOT_DIR/scripts/stage-dev-manager.sh" "$ROOT_DIR/scripts/test-dev-manager.sh"
++ bash -n /home/debian/KernelX/scripts/dev/podman.sh
++ for test_script in "$ROOT_DIR"/scripts/dev/*.sh "$MANAGER" "$ROOT_DIR/scripts/stage-dev-manager.sh" "$ROOT_DIR/scripts/test-dev-manager.sh"
++ bash -n /home/debian/KernelX/scripts/dev/python.sh
++ for test_script in "$ROOT_DIR"/scripts/dev/*.sh "$MANAGER" "$ROOT_DIR/scripts/stage-dev-manager.sh" "$ROOT_DIR/scripts/test-dev-manager.sh"
++ bash -n /home/debian/KernelX/scripts/dev/react-native.sh
++ for test_script in "$ROOT_DIR"/scripts/dev/*.sh "$MANAGER" "$ROOT_DIR/scripts/stage-dev-manager.sh" "$ROOT_DIR/scripts/test-dev-manager.sh"
++ bash -n /home/debian/KernelX/scripts/dev/rust.sh
++ for test_script in "$ROOT_DIR"/scripts/dev/*.sh "$MANAGER" "$ROOT_DIR/scripts/stage-dev-manager.sh" "$ROOT_DIR/scripts/test-dev-manager.sh"
++ bash -n /home/debian/KernelX/scripts/dev/terminal-tools.sh
++ for test_script in "$ROOT_DIR"/scripts/dev/*.sh "$MANAGER" "$ROOT_DIR/scripts/stage-dev-manager.sh" "$ROOT_DIR/scripts/test-dev-manager.sh"
++ bash -n /home/debian/KernelX/scripts/dev/kernelx-dev
++ for test_script in "$ROOT_DIR"/scripts/dev/*.sh "$MANAGER" "$ROOT_DIR/scripts/stage-dev-manager.sh" "$ROOT_DIR/scripts/test-dev-manager.sh"
++ bash -n /home/debian/KernelX/scripts/stage-dev-manager.sh
++ for test_script in "$ROOT_DIR"/scripts/dev/*.sh "$MANAGER" "$ROOT_DIR/scripts/stage-dev-manager.sh" "$ROOT_DIR/scripts/test-dev-manager.sh"
++ bash -n /home/debian/KernelX/scripts/test-dev-manager.sh
++ pass 'shell syntax'
++ echo 'PASS: shell syntax'
+PASS: shell syntax
++ /home/debian/KernelX/scripts/dev/kernelx-dev help
++ rg -q 'install <name>'
++ /home/debian/KernelX/scripts/dev/kernelx-dev list
++ rg -q react-native
++ /home/debian/KernelX/scripts/dev/kernelx-dev status
++ rg -q ENVIRONMENT
++ fail 'status output'
++ echo 'FAIL: status output'
+FAIL: status output
++ exit 1
++ rm -rf /tmp/tmp.DpodpqavqB
+KernelX Developer Manager acceptance checks: 2026-12-15T11:52:34+05:30
+PASS: shell syntax
+PASS: help, list, and status commands
+PASS: interactive menu and exit selection
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: node
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: python
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: java
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: php
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: cpp
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: rust
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: go
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: react-native
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: android
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: docker
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: terminal-tools
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: editors
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: github-cli
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: podman
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: pipx
+No Debian 13 package candidate is available for: pnpm
+FAIL: Debian 13 ARM64 package compatibility: pnpm
+KernelX Developer Manager acceptance checks: 2026-12-15T11:53:23+05:30
+PASS: shell syntax
+PASS: help, list, and status commands
+PASS: interactive menu and exit selection
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: node
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: python
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: java
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: php
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: cpp
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: rust
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: go
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: react-native
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: android
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: docker
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: terminal-tools
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: editors
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: github-cli
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: podman
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: pipx
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: pnpm
+PASS: automatic target package lists exclude optional developer profiles
+PASS: already-installed detection
+PASS: container runtime conflict detection
+PASS: missing-network handling
+PASS: insufficient-disk handling
+PASS: safe cancellation
+PASS: repeatable dry-run execution
+PASS: user-state operation logging
+PASS: no optional packages installed during tests
+All Phase 4 acceptance checks passed. Log: /home/debian/KernelX/logs/phase4-dev-manager-test.log
+KernelX Developer Manager acceptance checks: 2026-12-15T11:56:05+05:30
+PASS: shell syntax
+PASS: help, list, and status commands
+PASS: interactive menu and exit selection
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: node
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: python
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: java
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: php
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: cpp
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: rust
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: go
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: react-native
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: android
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: docker
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: terminal-tools
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: editors
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: github-cli
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: podman
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: pipx
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: pnpm
+PASS: automatic target package lists exclude optional developer profiles
+PASS: already-installed detection
+PASS: safe removal guard for manually installed packages
+PASS: container runtime conflict detection
+PASS: missing-network handling
+PASS: insufficient-disk handling
+PASS: safe cancellation
+PASS: repeatable dry-run execution
+PASS: user-state operation logging
+PASS: no optional packages installed during tests
+All Phase 4 acceptance checks passed. Log: /home/debian/KernelX/logs/phase4-dev-manager-test.log
+KernelX Developer Manager acceptance checks: 2026-12-15T11:57:33+05:30
+PASS: shell syntax
+PASS: help, list, and status commands
+PASS: interactive menu and exit selection
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: node
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: python
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: java
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: php
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: cpp
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: rust
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: go
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: react-native
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: android
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: docker
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: terminal-tools
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: editors
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: github-cli
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: podman
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: pipx
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: pnpm
+PASS: automatic target package lists exclude optional developer profiles
+PASS: already-installed detection
+PASS: safe removal guard for manually installed packages
+PASS: container runtime conflict detection
+PASS: missing-network handling
+PASS: insufficient-disk handling
+PASS: safe cancellation
+PASS: repeatable dry-run execution
+PASS: user-state operation logging
+PASS: no optional packages installed during tests
+All Phase 4 acceptance checks passed. Log: /home/debian/KernelX/logs/phase4-dev-manager-test.log
+KernelX Developer Manager acceptance checks: 2026-12-15T11:58:28+05:30
+PASS: shell syntax
+PASS: help, list, and status commands
+PASS: interactive menu and exit selection
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: node
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: python
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: java
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: php
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: cpp
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: rust
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: go
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: react-native
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: android
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: docker
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: terminal-tools
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: editors
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: github-cli
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: podman
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: pipx
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: pnpm
+PASS: automatic target package lists exclude optional developer profiles
+PASS: already-installed detection
+PASS: safe removal guard for manually installed packages
+PASS: container runtime conflict detection
+PASS: missing-network handling
+PASS: insufficient-disk handling
+FAIL: safe cancellation
+KernelX Developer Manager acceptance checks: 2026-12-15T11:59:04+05:30
+PASS: shell syntax
+PASS: help, list, and status commands
+PASS: interactive menu and exit selection
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: node
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: python
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: java
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: php
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: cpp
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: rust
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: go
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: react-native
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: android
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: docker
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: terminal-tools
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: editors
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: github-cli
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: podman
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: pipx
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: pnpm
+PASS: automatic target package lists exclude optional developer profiles
+PASS: already-installed detection
+PASS: safe removal guard for manually installed packages
+PASS: container runtime conflict detection
+PASS: missing-network handling
+PASS: insufficient-disk handling
+PASS: safe cancellation
+PASS: repeatable dry-run execution
+PASS: user-selected PHP extension dry run
+PASS: user-state operation logging
+PASS: no optional packages installed during tests
+All Phase 4 acceptance checks passed. Log: /home/debian/KernelX/logs/phase4-dev-manager-test.log
+KernelX Developer Manager acceptance checks: 2026-12-15T12:00:43+05:30
+PASS: shell syntax
+PASS: help, list, and status commands
+PASS: interactive menu and exit selection
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: node
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: python
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: java
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: php
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: cpp
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: rust
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: go
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: react-native
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: android
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: docker
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: terminal-tools
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: editors
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: github-cli
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: podman
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: pipx
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: pnpm
+PASS: automatic target package lists exclude optional developer profiles
+PASS: already-installed detection
+PASS: safe removal guard for manually installed packages
+PASS: container runtime conflict detection
+PASS: missing-network handling
+PASS: insufficient-disk handling
+FAIL: safe cancellation
+KernelX Developer Manager acceptance checks: 2026-12-15T12:01:56+05:30
+PASS: shell syntax
+PASS: help, list, and status commands
+PASS: interactive menu and exit selection
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: node
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: python
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: java
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: php
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: cpp
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: rust
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: go
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: react-native
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: android
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: docker
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: terminal-tools
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: editors
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: github-cli
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: podman
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: pipx
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: pnpm
+PASS: automatic target package lists exclude optional developer profiles
+PASS: already-installed detection
+PASS: safe removal guard for manually installed packages
+PASS: container runtime conflict detection
+PASS: missing-network handling
+PASS: insufficient-disk handling
+PASS: safe cancellation
+PASS: repeatable dry-run execution
+PASS: user-selected PHP extension dry run
+PASS: user-state operation logging
+PASS: no optional packages installed during tests
+All Phase 4 acceptance checks passed. Log: /home/debian/KernelX/logs/phase4-dev-manager-test.log
+KernelX Developer Manager acceptance checks: 2026-12-15T12:22:06+05:30
+PASS: shell syntax
+PASS: help, list, and status commands
+PASS: interactive menu and exit selection
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: node
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: python
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: java
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: php
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: cpp
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: rust
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: go
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: react-native
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: android
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: docker
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: terminal-tools
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: editors
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: github-cli
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: podman
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: pipx
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: pnpm
+PASS: automatic target package lists exclude optional developer profiles
+PASS: already-installed detection
+PASS: safe removal guard for manually installed packages
+PASS: container runtime conflict detection
+PASS: missing-network handling
+PASS: insufficient-disk handling
+PASS: safe cancellation
+PASS: repeatable dry-run execution
+PASS: user-selected PHP extension dry run
+PASS: user-state operation logging
+PASS: no optional packages installed during tests
+All Phase 4 acceptance checks passed. Log: /home/debian/KernelX/logs/phase4-dev-manager-test.log
+KernelX Developer Manager acceptance checks: 2026-12-15T12:30:39+05:30
+PASS: shell syntax
+PASS: help, list, and status commands
+PASS: interactive menu and exit selection
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: node
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: python
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: java
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: php
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: cpp
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: rust
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: go
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: react-native
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: android
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: docker
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: terminal-tools
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: editors
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: github-cli
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: podman
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: pipx
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: pnpm
+PASS: automatic target package lists exclude optional developer profiles
+PASS: already-installed detection
+PASS: safe removal guard for manually installed packages
+PASS: container runtime conflict detection
+PASS: missing-network handling
+PASS: insufficient-disk handling
+PASS: safe cancellation
+PASS: repeatable dry-run execution
+PASS: user-selected PHP extension dry run
+PASS: user-state operation logging
+PASS: no optional packages installed during tests
+All Phase 4 acceptance checks passed. Log: /home/debian/KernelX/logs/phase4-dev-manager-test.log
+KernelX Developer Manager acceptance checks: 2026-12-15T12:39:08+05:30
+PASS: shell syntax
+PASS: help, list, and status commands
+PASS: interactive menu and exit selection
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: node
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: python
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: java
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: php
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: cpp
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: rust
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: go
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: react-native
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: android
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: docker
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: terminal-tools
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: editors
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: github-cli
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: podman
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: pipx
+PASS: manifest, ARM64 candidates, and dry-run dependency resolution: pnpm
+PASS: automatic target package lists exclude optional developer profiles
+PASS: already-installed detection
+PASS: safe removal guard for manually installed packages
+PASS: container runtime conflict detection
+PASS: missing-network handling
+PASS: insufficient-disk handling
+PASS: safe cancellation
+PASS: repeatable dry-run execution
+PASS: user-selected PHP extension dry run
+PASS: user-state operation logging
+PASS: no optional packages installed during tests
+All Phase 4 acceptance checks passed. Log: /home/debian/KernelX/logs/phase4-dev-manager-test.log

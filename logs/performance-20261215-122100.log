@@ -1,0 +1,15 @@
+KernelX resource snapshot: 2026-12-15T12:21:00+05:30
+Architecture: arm64
+CPU threads: 4
+MemTotal:        4007376 kB
+MemAvailable:    3311024 kB
+SwapTotal:       3466236 kB
+Disk: 52G free (7% used)
+
+Target design constraints:
+- Curated Xfce packages; xfce4-goodies excluded.
+- Developer toolchains are absent from automatic ISO lists.
+- Plymouth and NetworkManager use packaged services; no extra daemon suite is enabled.
+- SquashFS uses XZ level 3 for a moderate size/CPU balance.
+- No system services were disabled by this report.
+Log: /home/debian/KernelX/logs/performance-20261215-122100.log

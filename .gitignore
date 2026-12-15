@@ -1,0 +1,36 @@
+# Generated ISO and build artifacts
+output/*.iso
+output/*.iso.*
+*.hybrid.iso
+*.img
+*.raw
+
+# Live-build generated directories
+.chroot/
+.binary/
+.build/
+cache/
+tmp/
+
+# Build temporary files
+*.tmp
+*.log.old
+*.swp
+*~
+
+# Credentials and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

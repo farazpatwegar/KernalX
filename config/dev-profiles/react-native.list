@@ -1,0 +1,4 @@
+# React Native uses the shared Node.js profile; CLI commands run project-locally via npx.
+# kernelx-min-disk-mb: 1200
+nodejs
+npm

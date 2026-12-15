@@ -1,0 +1,12 @@
+KernelX desktop configuration check: 2026-12-15T12:20:59+05:30
+Verified config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
+Verified config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml
+Verified config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml
+Verified config/includes.chroot/etc/lightdm/lightdm-gtk-greeter.conf
+Verified config/includes.chroot/etc/skel/.config/autostart/plank.desktop
+XML parsed: config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml
+XML parsed: config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml
+XML parsed: config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml
+XML parsed: config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
+Desktop defaults are staged for future live users through /etc/skel.
+Log: /home/debian/KernelX/logs/desktop-config-20261215-122059.log

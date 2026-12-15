@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+mkdir -p "$ROOT_DIR/logs"
+log="${KERNELX_VALIDATION_LOG:-$ROOT_DIR/logs/prebuild-validation.log}"
+apt_simulation_log="${KERNELX_APT_SIMULATION_LOG:-$ROOT_DIR/logs/apt-target-simulation.log}"
+mkdir -p "$(dirname -- "$log")" "$(dirname -- "$apt_simulation_log")"
+exec > >(tee "$log") 2>&1
+fail() { echo "FAIL: $*" >&2; exit 1; }
+pass() { echo "PASS: $*"; }
+echo "KernelX pre-build validation (non-generating): $(date -Is)"
+[[ "$(dpkg --print-architecture)" == arm64 ]] || fail 'host architecture is not ARM64'
+. /etc/os-release
+[[ "${VERSION_CODENAME:-}" == trixie ]] || fail 'host is not Debian 13 Trixie'
+pass "Host platform ${PRETTY_NAME}; $(dpkg --print-architecture)"
+[[ ! -e "$ROOT_DIR/output/KernelX-OS-1.0.0-arm64.iso" ]] && pass 'Expected ISO does not exist' || fail 'Refusing to treat existing ISO as unverified'
+for file in auto/config config/kernelx.conf config/package-lists/base.list config/package-lists/desktop.list config/package-lists/developer.list config/package-lists/mobile.list; do [[ -s "$ROOT_DIR/$file" ]] || fail "missing $file"; done
+pass 'Required live-build configuration and package lists exist'
+for file in \
+  config/bootloaders/grub-pc/splash.svg config/bootloaders/grub-pc/splash.png \
+  config/bootloaders/grub-pc/live-theme/theme.txt \
+  config/includes.chroot/etc/lightdm/lightdm-gtk-greeter.conf \
+  config/includes.chroot/etc/lightdm/lightdm.conf.d/50-kernelx-live.conf \
+  config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml \
+  config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml \
+  config/includes.chroot/usr/share/backgrounds/kernelx-nord.png \
+  config/includes.chroot/usr/share/plymouth/themes/kernelx/kernelx.plymouth \
+  config/includes.chroot/usr/share/applications/kernelx-dev.desktop \
+  config/includes.chroot/usr/lib/os-release config/includes.chroot/usr/local/bin/kernelx-dev; do
+  [[ -s "$ROOT_DIR/$file" ]] || fail "missing staged integration: $file"
+done
+rg -q 'autologin-user=kernelx' "$ROOT_DIR/config/includes.chroot/etc/lightdm/lightdm.conf.d/50-kernelx-live.conf" || fail 'live user autologin is not configured'
+rg -q 'persistence' "$ROOT_DIR/auto/config" || fail 'persistence readiness boot option is missing'
+rg -q 'NetworkManager.service' "$ROOT_DIR/config/hooks/live/0100-kernelx-desktop.hook.chroot" || fail 'NetworkManager is not enabled in target'
+pass 'Bootloader, live user, desktop, networking, persistence, manager, and branding inputs exist'
+rg -q 'desktop-image: "splash.png"' "$ROOT_DIR/config/bootloaders/grub-pc/theme.txt" || fail 'GRUB theme does not reference its staged splash image'
+rg -q 'desktop-image: "\.\./splash.png"' "$ROOT_DIR/config/bootloaders/grub-pc/live-theme/theme.txt" || fail 'live GRUB theme does not reference its staged splash image'
+cmp -s "$ROOT_DIR/branding/assets/kernelx-nord-wallpaper.png" "$ROOT_DIR/config/bootloaders/grub-pc/splash.png" || fail 'GRUB splash does not match the source KernelX wallpaper'
+pass 'GRUB theme splash references resolve to the reproducibly staged PNG'
+# The copy shipped in the chroot must match the developer manager and manifests under source control.
+cmp -s "$ROOT_DIR/scripts/dev/kernelx-dev" "$ROOT_DIR/config/includes.chroot/usr/local/lib/kernelx-dev/kernelx-dev" || fail 'staged developer manager is stale'
+for source in "$ROOT_DIR"/config/dev-profiles/*.list; do
+  staged="$ROOT_DIR/config/includes.chroot/usr/local/lib/kernelx-dev/profiles/$(basename "$source")"
+  cmp -s "$source" "$staged" || fail "staged developer profile is stale: $(basename "$source")"
+done
+pass 'Developer manager and all optional profile manifests match their staged copies'
+# Parse package manifests and ensure developer tools remain optional.
+while IFS= read -r list; do
+  awk 'NF && $1 !~ /^#/ {if ($1 !~ /^[a-z0-9][a-z0-9+.-]*$/) exit 1}' "$list" || fail "invalid package list syntax: $list"
+  while IFS= read -r package; do
+    [[ -n "$package" ]] || continue
+    candidate="$(apt-cache policy "$package" | awk '/Candidate:/ {print $2; exit}')"
+    [[ -n "$candidate" && "$candidate" != '(none)' ]] || fail "no package candidate for $package"
+    architecture="$(apt-cache show "$package=$candidate" 2>/dev/null | awk '/^Architecture:/ {print $2; exit}')"
+    [[ "$architecture" == arm64 || "$architecture" == all ]] || fail "$package candidate is not ARM64/all (${architecture:-unknown})"
+    printf 'APT ARM64 candidate: %-30s %s (%s)\n' "$package" "$candidate" "$architecture"
+  done < <(awk 'NF && $1 !~ /^#/ {print $1}' "$list")
+done < <(find "$ROOT_DIR/config/package-lists" -maxdepth 1 -name '*.list' ! -name 'build-host.list' -print | sort)
+if rg -ni '^(android-sdk|android-studio|default-jdk|openjdk|nodejs|npm|php|composer|python3-(dev|pip)|build-essential|gcc|g\+\+|docker|rustc|cargo|golang|gradle|maven|react-native)([[:space:]]|$)' "$ROOT_DIR/config/package-lists"/{base,desktop,developer,mobile}.list; then fail 'optional developer dependencies found in automatic ISO lists'; fi
+pass 'Optional development environments are excluded from the ISO package lists'
+# Check package dependency resolution without applying changes.
+packages="$(awk 'NF && $1 !~ /^#/ {print $1}' "$ROOT_DIR/config/package-lists"/{base,desktop}.list | sort -u | tr '\n' ' ')"
+apt-get -s -o Dir::State::status=/dev/null -o APT::Install-Recommends=false install $packages > "$apt_simulation_log" || fail 'APT target package simulation failed'
+! rg -q '^Inst pulseaudio ' "$apt_simulation_log" || fail 'PulseAudio conflicts with the selected PipeWire profile'
+! rg -q '^Remv ' "$apt_simulation_log" || fail 'Target APT transaction would remove packages'
+if rg -q '^Inst (build-essential|gcc|g\+\+|nodejs|npm|python3-pip|python3-venv|php-cli|composer|openjdk|rustc|cargo|golang-go|docker\.io|android-sdk) ' "$apt_simulation_log"; then fail 'clean target dependency closure contains a development toolchain'; fi
+pass 'Clean-target APT dependency simulation completed without installation (matching apt-recommends=false)'
+# Parse every project shell entry and verify executability of operational scripts.
+while IFS= read -r file; do bash -n "$file" || fail "shell syntax error in $file"; done < <(find "$ROOT_DIR/scripts" "$ROOT_DIR/build" "$ROOT_DIR/auto" "$ROOT_DIR/config/hooks" -type f \( -name '*.sh' -o -name 'config' -o -name '*.hook.chroot' \) | sort)
+for file in "$ROOT_DIR/auto/config" "$ROOT_DIR/build/build-iso.sh" "$ROOT_DIR/build/prepare-build.sh" "$ROOT_DIR/scripts/validate-prebuild.sh" "$ROOT_DIR/scripts/configure-desktop.sh" "$ROOT_DIR/scripts/apply-branding.sh" "$ROOT_DIR/scripts/optimize-system.sh" "$ROOT_DIR/config/hooks/live/0200-kernelx-branding.hook.chroot"; do [[ -x "$file" ]] || fail "not executable: $file"; done
+pass 'Shell syntax and executable modes are valid'
+python3 - "$ROOT_DIR" <<'PY'
+import pathlib, sys, xml.etree.ElementTree as ET
+root=pathlib.Path(sys.argv[1])
+for p in root.rglob('*.xml'):
+    if '.git' not in p.parts: ET.parse(p)
+for p in (root/'branding/assets').glob('*.svg'): ET.parse(p)
+ET.parse(root/'config/bootloaders/grub-pc/splash.svg')
+print('PASS: XML and SVG documents parse')
+PY
+# Configure live-build in a temporary copy. This does not invoke lb build.
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+cp -a "$ROOT_DIR/auto" "$ROOT_DIR/config" "$tmp/"
+(cd "$tmp" && ./auto/config)
+[[ -f "$tmp/config/binary" ]] || fail 'lb config did not generate config/binary'
+rg -q 'LB_ARCHITECTURE="arm64"' "$tmp/config/bootstrap" || fail 'live-build architecture is not arm64'
+rg -q 'LB_IMAGE_TYPE="iso"' "$tmp/config/binary" || fail 'binary image is not ISO'
+rg -q 'LB_BOOTLOADERS="grub-efi"' "$tmp/config/binary" || fail 'UEFI GRUB bootloader not selected'
+rg -q 'LB_CHROOT_FILESYSTEM="squashfs"' "$tmp/config/chroot" || fail 'SquashFS not selected'
+rg -q 'LB_UEFI_SECURE_BOOT="auto"' "$tmp/config/binary" || fail 'UEFI support configuration not selected'
+pass 'live-build configuration resolves ARM64, ISO, UEFI GRUB, and SquashFS'
+# Build-host prerequisites, resources, and selected package summary.
+"$ROOT_DIR/scripts/dependency-check.sh"
+free_kb="$(df -Pk "$ROOT_DIR" | awk 'NR==2 {print $4}')"
+mem_kb="$(awk '/MemTotal:/ {print $2}' /proc/meminfo)"
+printf 'Build resources: %.1f GiB free disk, %.1f GiB RAM, %s CPU threads\n' "$(awk -v n="$free_kb" 'BEGIN{print n/1048576}')" "$(awk -v n="$mem_kb" 'BEGIN{print n/1048576}')" "$(getconf _NPROCESSORS_ONLN)"
+pass 'Available resources were measured; ISO generation was not started'
+echo "Validation complete. Log: $log"

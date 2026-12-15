@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+  plymouth-set-default-theme kernelx
+  update-initramfs -u -k all
+else
+  echo 'KernelX Plymouth theme registration utility is unavailable; retaining package default.' >&2
+fi

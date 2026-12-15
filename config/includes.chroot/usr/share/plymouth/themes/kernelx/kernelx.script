@@ -1,0 +1,7 @@
+Window.SetBackgroundTopColor(0.125, 0.149, 0.192);
+Window.SetBackgroundBottomColor(0.180, 0.204, 0.251);
+logo = Image("kernelx-mark.png");
+logo = logo.Scale(192, 192);
+sprite = Sprite(logo);
+sprite.SetX(Window.GetWidth() / 2 - logo.GetWidth() / 2);
+sprite.SetY(Window.GetHeight() / 2 - logo.GetHeight() / 2 - 35);

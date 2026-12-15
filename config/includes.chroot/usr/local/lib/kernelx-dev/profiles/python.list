@@ -1,0 +1,5 @@
+# Python interpreter, pip, and isolated virtual environments.
+# kernelx-min-disk-mb: 800
+python3
+python3-pip
+python3-venv

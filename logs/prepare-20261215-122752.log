@@ -1,0 +1,35 @@
+Preparing KernelX inputs (no ISO generation): 2026-12-15T12:27:52+05:30
+Project: /home/debian/KernelX
+Architecture: arm64
+Free disk: 52G available on /
+Network DNS: reachable
+Host architecture: arm64
+installed	live-build
+installed	debootstrap
+installed	xorriso
+installed	squashfs-tools
+installed	grub-efi-arm64-bin
+installed	grub-common
+installed	dosfstools
+installed	mtools
+installed	rsync
+installed	build-essential
+installed	git
+installed	curl
+installed	ca-certificates
+Staged kernelx-dev and 16 optional profiles into config/includes.chroot.
+KernelX artwork staged for desktop, LightDM, GRUB splash, and Plymouth.
+Log: /home/debian/KernelX/logs/branding-20261215-122752.log
+KernelX desktop configuration check: 2026-12-15T12:27:52+05:30
+Verified config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
+Verified config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml
+Verified config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml
+Verified config/includes.chroot/etc/lightdm/lightdm-gtk-greeter.conf
+Verified config/includes.chroot/etc/skel/.config/autostart/plank.desktop
+XML parsed: config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml
+XML parsed: config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml
+XML parsed: config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml
+XML parsed: config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
+Desktop defaults are staged for future live users through /etc/skel.
+Log: /home/debian/KernelX/logs/desktop-config-20261215-122752.log
+Prepared inputs only. Log: /home/debian/KernelX/logs/prepare-20261215-122752.log

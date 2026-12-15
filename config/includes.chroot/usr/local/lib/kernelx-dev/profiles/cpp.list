@@ -1,0 +1,7 @@
+# Native ARM64 C/C++ compiler and common build/debug tools.
+# kernelx-min-disk-mb: 1400
+build-essential
+pkg-config
+cmake
+ninja-build
+gdb

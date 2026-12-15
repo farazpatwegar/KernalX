@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/common.sh"
+command="${1:-menu}"
+case "$command" in
+  menu) kx_dev_menu;;
+  help|-h|--help) kx_dev_help;;
+  list) kx_dev_list;;
+  status) kx_dev_status;;
+  install|remove)
+    action="$command"
+    [[ $# -ge 2 ]] || { kx_dev_help >&2; exit 2; }
+    name="$2"; shift 2
+    "kx_dev_$action" "$name" "$@"
+    ;;
+  *) echo "Unknown command: $command" >&2; kx_dev_help >&2; exit 2;;
+esac

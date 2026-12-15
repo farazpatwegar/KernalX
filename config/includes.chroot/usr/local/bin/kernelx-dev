@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/local/lib/kernelx-dev/kernelx-dev "$@"

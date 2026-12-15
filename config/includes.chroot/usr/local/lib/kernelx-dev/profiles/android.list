@@ -1,0 +1,6 @@
+# Debian packaged Android SDK, build tools, ADB, and Fastboot; no emulator or Android Studio.
+# kernelx-min-disk-mb: 3000
+android-sdk
+android-sdk-platform-tools
+adb
+fastboot

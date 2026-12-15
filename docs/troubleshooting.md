@@ -1,0 +1,21 @@
+# Troubleshooting
+
+## Pre-build validation
+
+Run `./scripts/validate-prebuild.sh` and inspect `logs/prebuild-validation.log` and `logs/apt-target-simulation.log`. Package candidate failures usually mean the local Trixie package index is stale or the package is unavailable for ARM64. Refresh package indexes on the build host through the normal approved package-management process, then rerun validation.
+
+## Build prerequisites
+
+The build script requires a Debian 13 ARM64 host, working Debian mirror access, 20 GiB free space, and `MemTotal` of at least 4,194,304 KiB (4 GiB visible to Linux). UTM's configured memory is not identical to guest `MemTotal`; verify `/proc/meminfo` after changing guest memory. It refuses to overwrite either the expected output path or a pre-existing intermediate image. Preserve any build work tree and logs when diagnosing errors.
+
+## Live session
+
+The live account is `kernelx`; LightDM is configured for automatic session startup. If the greeter appears, select the Xfce session. NetworkManager is exposed through the panel network applet. Audio uses PipeWire with the Xfce volume plugin. If icons or wallpaper appear missing, check package installation and the staged paths in `config/includes.chroot/usr/share/`.
+
+Persistence requires a separate writable persistence medium and a valid `persistence.conf`. It is not available merely by enabling the `persistence` boot parameter.
+
+## Developer Manager
+
+Use `kernelx-dev status` to inspect installed profiles. Failed profile checks include missing Debian package candidates, architecture incompatibility, network/DNS failures, insufficient space, or an APT transaction that would remove existing packages. Review the per-user logs under `~/.local/state/kernelx/logs/` (or `/var/log/kernelx/` when writable). APT package state is not changed during `--dry-run`.
+
+No booted ISO is available yet; runtime troubleshooting remains pending the approved build and UTM/hardware test.

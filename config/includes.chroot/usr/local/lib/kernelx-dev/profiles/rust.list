@@ -1,0 +1,4 @@
+# Rust and Cargo from Debian 13 repositories.
+# kernelx-min-disk-mb: 1200
+rustc
+cargo

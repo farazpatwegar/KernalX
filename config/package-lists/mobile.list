@@ -1,0 +1,2 @@
+# Optional Android packages are defined in config/dev-profiles/android.list.
+# This file intentionally adds no packages to the base ISO.

@@ -1,0 +1,12 @@
+@define-color theme_bg_color #2e3440;
+@define-color theme_fg_color #eceff4;
+@define-color theme_base_color #202633;
+@define-color theme_text_color #eceff4;
+@define-color theme_selected_bg_color #5e81ac;
+@define-color theme_selected_fg_color #ffffff;
+@define-color accent_color #88c0d0;
+window, dialog, popover, notebook, menu, .background { background-color: #2e3440; color: #eceff4; }
+button, entry, textview, treeview, list { background-color: #3b4252; color: #eceff4; }
+button:hover, modelbutton:hover { background-color: #434c5e; }
+selection { background-color: #5e81ac; color: #ffffff; }
+*:focus { outline-color: #88c0d0; }

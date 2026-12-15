@@ -1,0 +1,471 @@
+
+===== KernelX system audit: 2026-12-15T11:13:15+05:30 =====
+
+-- OS --
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.8
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+
+-- Kernel and architecture --
+Linux debian-pc 6.12.121+deb13-arm64 #1 SMP Debian 6.12.121-1 (2026-12-06) aarch64 GNU/Linux
+arm64
+
+-- CPU --
+4
+
+-- Memory and swap --
+               total        used        free      shared  buff/cache   available
+Mem:           3.8Gi       632Mi       1.2Gi       4.7Mi       2.1Gi       3.2Gi
+Swap:          3.3Gi          0B       3.3Gi
+
+-- Filesystems --
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/vda3      ext4   59G  3.1G   53G   6% /
+/dev/vda3      ext4   59G  3.1G   53G   6% /home/debian/KernelX
+
+-- User and sudo --
+uid=1000(debian) gid=1000(debian) groups=1000(debian),65534(nogroup)
+sudo: no non-interactive access
+
+-- Network/DNS --
+DNS: resolution failed
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0curl: (6) Could not resolve host: deb.debian.org
+
+-- APT sources --
+### /etc/apt/sources.list
+#deb cdrom:[Debian GNU/Linux 13.8.0 _Trixie_ - Official arm64 NETINST with firmware 20261121-09:46]/ trixie contrib main non-free-firmware
+
+deb http://deb.debian.org/debian/ trixie main
+deb-src http://deb.debian.org/debian/ trixie main
+
+deb http://security.debian.org/debian-security trixie-security main
+deb-src http://security.debian.org/debian-security trixie-security main
+
+# trixie-updates, to get updates before a point release is made;
+# see https://www.debian.org/doc/manuals/debian-reference/ch02.en.html#_updates_and_backports
+deb http://deb.debian.org/debian/ trixie-updates main
+deb-src http://deb.debian.org/debian/ trixie-updates main
+
+# This system was installed using small removable media
+# (e.g. netinst, live or single CD). The matching "deb cdrom"
+# entries were disabled at the end of the installation process.
+# For information about how to configure apt package sources,
+# see the sources.list(5) manual.
+
+-- Relevant package state --
+dpkg-query: no packages found matching live-build
+dpkg-query: no packages found matching debootstrap
+dpkg-query: no packages found matching squashfs-tools
+dpkg-query: no packages found matching rsync
+dpkg-query: no packages found matching build-essential
+ca-certificates	20250419+deb13u1	ii 
+curl	8.14.1-2+deb13u7	ii 
+dosfstools		un 
+git	1:2.47.3-0+deb13u1	ii 
+grub-common	2.12-9+deb13u4	ii 
+grub-efi-arm64-bin	2.12-9+deb13u4	ii 
+mtools		un 
+xorriso		un 
+
+-- Relevant commands --
+lb: debootstrap: xorriso: mksquashfs: grub-mkstandalone: /usr/bin/grub-mkstandalone
+rsync: git: /usr/bin/git
+curl: /usr/bin/curl
+codex: /home/debian/.local/bin/codex
+
+-- Project files (excluding generated outputs) --
+.gitignore	171 bytes
+README.md	896 bytes
+TODO.md	1029 bytes
+config/kernelx.conf	405 bytes
+config/package-lists/desktop.list	235 bytes
+scripts/dependency-check.sh	602 bytes
+scripts/system-audit.sh	2077 bytes
+
+===== End audit =====
+
+===== KernelX system audit: 2026-12-15T11:14:37+05:30 =====
+
+-- OS --
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.8
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+
+-- Kernel and architecture --
+Linux debian-pc 6.12.121+deb13-arm64 #1 SMP Debian 6.12.121-1 (2026-12-06) aarch64 GNU/Linux
+arm64
+
+-- CPU --
+4
+
+-- Memory and swap --
+               total        used        free      shared  buff/cache   available
+Mem:           3.8Gi       619Mi       1.2Gi       4.7Mi       2.2Gi       3.2Gi
+Swap:          3.3Gi          0B       3.3Gi
+
+-- Filesystems --
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/vda3      ext4   59G  3.1G   53G   6% /
+/dev/vda3      ext4   59G  3.1G   53G   6% /home/debian/KernelX
+
+-- User and sudo --
+uid=1000(debian) gid=1000(debian) groups=1000(debian),65534(nogroup)
+sudo: no non-interactive access
+
+-- Network/DNS --
+DNS: resolution failed
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0curl: (6) Could not resolve host: deb.debian.org
+
+-- APT sources --
+### /etc/apt/sources.list
+#deb cdrom:[Debian GNU/Linux 13.8.0 _Trixie_ - Official arm64 NETINST with firmware 20261121-09:46]/ trixie contrib main non-free-firmware
+
+deb http://deb.debian.org/debian/ trixie main
+deb-src http://deb.debian.org/debian/ trixie main
+
+deb http://security.debian.org/debian-security trixie-security main
+deb-src http://security.debian.org/debian-security trixie-security main
+
+# trixie-updates, to get updates before a point release is made;
+# see https://www.debian.org/doc/manuals/debian-reference/ch02.en.html#_updates_and_backports
+deb http://deb.debian.org/debian/ trixie-updates main
+deb-src http://deb.debian.org/debian/ trixie-updates main
+
+# This system was installed using small removable media
+# (e.g. netinst, live or single CD). The matching "deb cdrom"
+# entries were disabled at the end of the installation process.
+# For information about how to configure apt package sources,
+# see the sources.list(5) manual.
+
+-- Relevant package state --
+dpkg-query: no packages found matching live-build
+dpkg-query: no packages found matching debootstrap
+dpkg-query: no packages found matching squashfs-tools
+dpkg-query: no packages found matching rsync
+dpkg-query: no packages found matching build-essential
+ca-certificates	20250419+deb13u1	ii 
+curl	8.14.1-2+deb13u7	ii 
+dosfstools		un 
+git	1:2.47.3-0+deb13u1	ii 
+grub-common	2.12-9+deb13u4	ii 
+grub-efi-arm64-bin	2.12-9+deb13u4	ii 
+mtools		un 
+xorriso		un 
+
+-- Relevant commands --
+lb: debootstrap: xorriso: mksquashfs: grub-mkstandalone: /usr/bin/grub-mkstandalone
+rsync: git: /usr/bin/git
+curl: /usr/bin/curl
+codex: /home/debian/.local/bin/codex
+
+-- Project files --
+.gitignore	171 bytes
+BUILD_STATUS.md	1252 bytes
+CHANGELOG.md	158 bytes
+LICENSE	994 bytes
+README.md	999 bytes
+TODO.md	1012 bytes
+VERSION	6 bytes
+branding/README.md	156 bytes
+build/build-iso.sh	1219 bytes
+build/prepare-build.sh	422 bytes
+build/validate-iso.sh	338 bytes
+build/verify-checksum.sh	237 bytes
+config/bootloaders/README.md	199 bytes
+config/hooks/README.md	132 bytes
+config/includes.binary/README.md	101 bytes
+config/includes.chroot/README.md	157 bytes
+config/kernelx.conf	405 bytes
+config/package-lists/base.list	108 bytes
+config/package-lists/build-host.list	208 bytes
+config/package-lists/desktop.list	235 bytes
+config/package-lists/developer.list	217 bytes
+docs/architecture.md	859 bytes
+docs/build-instructions.md	368 bytes
+docs/dependencies.md	575 bytes
+docs/installation-guide.md	198 bytes
+docs/release-notes.md	47 bytes
+docs/testing-report.md	376 bytes
+docs/troubleshooting.md	409 bytes
+scripts/dependency-check.sh	595 bytes
+scripts/system-audit.sh	1987 bytes
+
+===== End audit =====
+
+Phase 1 pre-change inventory captured in the initial inspection: existing files were README.md, TODO.md, .gitignore, config/kernelx.conf, config/package-lists/desktop.list; logs/ and output/ existed and no audit log was present. Existing README/TODO/config contents were read before updates. No package/system configuration changes were made.
+
+===== KernelX system audit: 2026-12-15T11:14:54+05:30 =====
+
+-- OS --
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.8
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+
+-- Kernel and architecture --
+Linux debian-pc 6.12.121+deb13-arm64 #1 SMP Debian 6.12.121-1 (2026-12-06) aarch64 GNU/Linux
+arm64
+
+-- CPU --
+4
+
+-- Memory and swap --
+               total        used        free      shared  buff/cache   available
+Mem:           3.8Gi       613Mi       1.2Gi       4.7Mi       2.2Gi       3.2Gi
+Swap:          3.3Gi          0B       3.3Gi
+
+-- Filesystems --
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/vda3      ext4   59G  3.1G   53G   6% /
+/dev/vda3      ext4   59G  3.1G   53G   6% /home/debian/KernelX
+
+-- User and sudo --
+uid=1000(debian) gid=1000(debian) groups=1000(debian),65534(nogroup)
+sudo: no non-interactive access
+
+-- Network/DNS --
+DNS: resolution failed
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0curl: (6) Could not resolve host: deb.debian.org
+
+-- APT sources --
+### /etc/apt/sources.list
+#deb cdrom:[Debian GNU/Linux 13.8.0 _Trixie_ - Official arm64 NETINST with firmware 20261121-09:46]/ trixie contrib main non-free-firmware
+
+deb http://deb.debian.org/debian/ trixie main
+deb-src http://deb.debian.org/debian/ trixie main
+
+deb http://security.debian.org/debian-security trixie-security main
+deb-src http://security.debian.org/debian-security trixie-security main
+
+# trixie-updates, to get updates before a point release is made;
+# see https://www.debian.org/doc/manuals/debian-reference/ch02.en.html#_updates_and_backports
+deb http://deb.debian.org/debian/ trixie-updates main
+deb-src http://deb.debian.org/debian/ trixie-updates main
+
+# This system was installed using small removable media
+# (e.g. netinst, live or single CD). The matching "deb cdrom"
+# entries were disabled at the end of the installation process.
+# For information about how to configure apt package sources,
+# see the sources.list(5) manual.
+
+-- Relevant package state --
+dpkg-query: no packages found matching live-build
+dpkg-query: no packages found matching debootstrap
+dpkg-query: no packages found matching squashfs-tools
+dpkg-query: no packages found matching rsync
+dpkg-query: no packages found matching build-essential
+ca-certificates	20250419+deb13u1	ii 
+curl	8.14.1-2+deb13u7	ii 
+dosfstools		un 
+git	1:2.47.3-0+deb13u1	ii 
+grub-common	2.12-9+deb13u4	ii 
+grub-efi-arm64-bin	2.12-9+deb13u4	ii 
+mtools		un 
+xorriso		un 
+
+-- Relevant commands --
+lb: debootstrap: xorriso: mksquashfs: grub-mkstandalone: /usr/bin/grub-mkstandalone
+rsync: git: /usr/bin/git
+curl: /usr/bin/curl
+codex: /home/debian/.local/bin/codex
+
+-- Project files --
+.gitignore	171 bytes
+BUILD_STATUS.md	1252 bytes
+CHANGELOG.md	158 bytes
+LICENSE	994 bytes
+README.md	999 bytes
+TODO.md	1012 bytes
+VERSION	6 bytes
+branding/README.md	156 bytes
+build/build-iso.sh	1219 bytes
+build/prepare-build.sh	422 bytes
+build/validate-iso.sh	338 bytes
+build/verify-checksum.sh	237 bytes
+config/bootloaders/README.md	199 bytes
+config/hooks/README.md	132 bytes
+config/includes.binary/README.md	101 bytes
+config/includes.chroot/README.md	157 bytes
+config/kernelx.conf	327 bytes
+config/package-lists/base.list	108 bytes
+config/package-lists/build-host.list	208 bytes
+config/package-lists/desktop.list	235 bytes
+config/package-lists/developer.list	217 bytes
+docs/architecture.md	859 bytes
+docs/build-instructions.md	368 bytes
+docs/dependencies.md	575 bytes
+docs/installation-guide.md	198 bytes
+docs/release-notes.md	47 bytes
+docs/testing-report.md	376 bytes
+docs/troubleshooting.md	409 bytes
+scripts/apply-branding.sh	148 bytes
+scripts/configure-desktop.sh	148 bytes
+scripts/dependency-check.sh	595 bytes
+scripts/install-build-dependencies.sh	331 bytes
+scripts/install-developer-tools.sh	257 bytes
+scripts/optimize-system.sh	148 bytes
+scripts/system-audit.sh	1987 bytes
+scripts/verify-system.sh	148 bytes
+
+===== End audit =====
+
+===== KernelX system audit: 2026-12-15T11:18:22+05:30 =====
+
+-- OS --
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.8
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+
+-- Kernel and architecture --
+Linux debian-pc 6.12.121+deb13-arm64 #1 SMP Debian 6.12.121-1 (2026-12-06) aarch64 GNU/Linux
+arm64
+
+-- CPU --
+4
+
+-- Memory and swap --
+               total        used        free      shared  buff/cache   available
+Mem:           3.8Gi       618Mi       1.2Gi       4.7Mi       2.2Gi       3.2Gi
+Swap:          3.3Gi          0B       3.3Gi
+
+-- Filesystems --
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/vda3      ext4   59G  3.1G   53G   6% /
+/dev/vda3      ext4   59G  3.1G   53G   6% /home/debian/KernelX
+
+-- User and sudo --
+uid=1000(debian) gid=1000(debian) groups=1000(debian),65534(nogroup)
+sudo: no non-interactive access
+
+-- Network/DNS --
+DNS: resolution failed
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0curl: (6) Could not resolve host: deb.debian.org
+
+-- APT sources --
+### /etc/apt/sources.list
+#deb cdrom:[Debian GNU/Linux 13.8.0 _Trixie_ - Official arm64 NETINST with firmware 20261121-09:46]/ trixie contrib main non-free-firmware
+
+deb http://deb.debian.org/debian/ trixie main
+deb-src http://deb.debian.org/debian/ trixie main
+
+deb http://security.debian.org/debian-security trixie-security main
+deb-src http://security.debian.org/debian-security trixie-security main
+
+# trixie-updates, to get updates before a point release is made;
+# see https://www.debian.org/doc/manuals/debian-reference/ch02.en.html#_updates_and_backports
+deb http://deb.debian.org/debian/ trixie-updates main
+deb-src http://deb.debian.org/debian/ trixie-updates main
+
+# This system was installed using small removable media
+# (e.g. netinst, live or single CD). The matching "deb cdrom"
+# entries were disabled at the end of the installation process.
+# For information about how to configure apt package sources,
+# see the sources.list(5) manual.
+
+-- Relevant package state --
+dpkg-query: no packages found matching live-build
+dpkg-query: no packages found matching debootstrap
+dpkg-query: no packages found matching squashfs-tools
+dpkg-query: no packages found matching rsync
+dpkg-query: no packages found matching build-essential
+ca-certificates	20250419+deb13u1	ii 
+curl	8.14.1-2+deb13u7	ii 
+dosfstools		un 
+git	1:2.47.3-0+deb13u1	ii 
+grub-common	2.12-9+deb13u4	ii 
+grub-efi-arm64-bin	2.12-9+deb13u4	ii 
+mtools		un 
+xorriso		un 
+
+-- Relevant commands --
+lb: debootstrap: xorriso: mksquashfs: grub-mkstandalone: /usr/bin/grub-mkstandalone
+rsync: git: /usr/bin/git
+curl: /usr/bin/curl
+codex: /home/debian/.local/bin/codex
+
+-- Project files --
+.gitignore	171 bytes
+BUILD_STATUS.md	1460 bytes
+CHANGELOG.md	158 bytes
+LICENSE	994 bytes
+README.md	999 bytes
+TODO.md	986 bytes
+VERSION	6 bytes
+branding/README.md	156 bytes
+build/build-iso.sh	1219 bytes
+build/prepare-build.sh	422 bytes
+build/validate-iso.sh	338 bytes
+build/verify-checksum.sh	237 bytes
+config/bootloaders/README.md	199 bytes
+config/hooks/README.md	132 bytes
+config/includes.binary/README.md	101 bytes
+config/includes.chroot/README.md	157 bytes
+config/kernelx.conf	327 bytes
+config/package-lists/base.list	108 bytes
+config/package-lists/build-host.list	208 bytes
+config/package-lists/desktop.list	235 bytes
+config/package-lists/developer.list	251 bytes
+config/package-lists/mobile.list	101 bytes
+docs/architecture.md	859 bytes
+docs/build-instructions.md	497 bytes
+docs/dependencies.md	1080 bytes
+docs/developer-guide.md	948 bytes
+docs/installation-guide.md	198 bytes
+docs/release-notes.md	47 bytes
+docs/testing-report.md	376 bytes
+docs/troubleshooting.md	409 bytes
+scripts/apply-branding.sh	148 bytes
+scripts/configure-desktop.sh	148 bytes
+scripts/dependency-check.sh	595 bytes
+scripts/install-build-dependencies.sh	1261 bytes
+scripts/install-developer-tools.sh	1338 bytes
+scripts/optimize-system.sh	148 bytes
+scripts/system-audit.sh	1987 bytes
+scripts/verify-system.sh	148 bytes
+
+===== End audit =====
+
+===== Dependency follow-up: 2026-12-15 =====
+User authorized proceeding with dependency work. No packages were installed: this execution sandbox has NoNewPrivs=1, zero effective capabilities, sudo rejects its configuration/privilege constraints, and DNS lookup still fails. Cached Debian 13 Trixie package indexes show ARM64 candidates for live-build, debootstrap, xorriso, squashfs-tools, mtools, rsync, build-essential, the standard developer set, Java 21, Podman, GitHub CLI (gh), and Android platform tools. `apt-get -s install --no-install-recommends` resolved both build-host and developer package sets successfully using cached metadata; this was simulation only. Scripts now skip already-installed packages and log real installations when run later with privileges/network.
+
+===== Phase 2 acceptance and Phase 3 preflight: 2026-12-15 =====
+Phase 2 checks passed: all 14 required project directories exist; all required project/build/config/package-list/script/documentation files exist; shell scripts pass `bash -n` and are executable; package-list tokens pass format checks. No project files were deleted.
+
+Build-host package state from dpkg: already installed for this dependency set: grub-efi-arm64-bin (arm64), grub-common (arm64), git (arm64), curl (arm64), ca-certificates (all). Missing: live-build, debootstrap, xorriso, squashfs-tools, dosfstools, mtools, rsync, build-essential. Cached Trixie package candidate versions were confirmed and an APT simulation resolved the requested ARM64 build-host package set.
+
+Installation has not been attempted: user requested approval before privileged commands. Current runner has NoNewPrivs=1 and zero effective capabilities; sudo cannot elevate. DNS lookup for deb.debian.org is still failing, so repository access is also blocked. Disk check: 53 GiB free. Phase 4 has not started.

@@ -1,0 +1,5 @@
+# Base live system; package selection requires repository validation.
+live-boot
+live-config
+network-manager
+sudo

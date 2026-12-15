@@ -1,0 +1,4 @@
+# PHP CLI and Composer; extensions are selected per project later.
+# kernelx-min-disk-mb: 800
+php-cli
+composer

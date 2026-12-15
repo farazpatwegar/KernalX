@@ -1,0 +1,10 @@
+# Optional CLI utilities; never included in the base image.
+# kernelx-min-disk-mb: 500
+tmux
+fzf
+ripgrep
+jq
+btop
+htop
+bat
+ncdu

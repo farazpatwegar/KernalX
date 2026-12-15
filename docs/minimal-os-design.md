@@ -1,0 +1,15 @@
+# Minimal base OS design
+
+KernelX OS 1.0.0 targets Debian 13 Trixie on ARM64, with Xfce 4.20 on X11, LightDM, and a live session. The target image is split into five layers:
+
+1. **Essential base:** Debian live boot/configuration, NetworkManager, kernel, systemd, and packages pulled by the selected desktop.
+2. **Desktop:** Xfce, Thunar/GVfs, LightDM GTK greeter, PipeWire audio, power management, notifications, terminal, Plank, Papirus icons, JetBrains Mono, Greybird dark window-decoration assets under the KernelX Nord theme, and Plymouth. The `xfce4-goodies` bundle is excluded.
+3. **Developer manager:** the small `kernelx-dev` CLI and manifest files, staged in `/usr/local` without installing any compiler or SDK.
+4. **Optional environments:** one profile per requested language/framework in `config/dev-profiles/`; APT installs only after confirmation.
+5. **Optional advanced tools:** editors, GitHub CLI, Podman, pnpm, pipx, and terminal utilities are separate profiles.
+
+The build-host dependency manifest is `config/package-lists/build-host.list` and is never consumed as an image package list. `developer.list` and `mobile.list` intentionally remain empty. No Android SDK, Java toolchain, Node.js, PHP, Python development stack, C/C++ compiler, Docker, Rust, Go, or IDE is part of automatic target installation.
+
+The target disables Debian recommends and names required integrations directly. A few runtimes arrive as hard dependencies of desktop packages. In particular, Debian's Xfce session depends on `x11-xserver-utils`, which in turn depends on the `cpp` preprocessor package; no `gcc`, `g++`, or `build-essential` compiler is in the clean target closure. The optional Python development stack and all language toolchains remain excluded. The clean-target APT closure is simulated before a build; compressed image size must be measured from a later live-build run. Avoid adding background services beyond desktop package defaults. NetworkManager and PipeWire are the network and audio providers; no parallel network/audio stack is intentionally selected.
+
+Theme colors follow Nord Dark (`#2e3440`, `#3b4252`, `#eceff4`, `#88c0d0`). Configs in `/etc/skel` establish defaults for newly created live users. UEFI ARM64 GRUB and SquashFS are configured in `auto/config`. Debian Installer is disabled because this project has not established a supported ARM64 installer integration; this release is live-only until that is validated.
