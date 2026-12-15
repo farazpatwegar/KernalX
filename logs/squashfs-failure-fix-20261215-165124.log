@@ -1,0 +1,75 @@
+SquashFS failure/fix record: 2026-12-15T16:51:24+05:30
+Failed build log: logs/build-20261215-164055.log
+5763-Processing triggers for libc-bin (2.41-12+deb13u5) ...
+5764-P: Preparing squashfs image...
+5765-P: This may take a while.
+5766:mksquashfs: Unrecognised compressor option -Xcompression-level
+5767:mksquashfs: selected compressor "xz".  Options supported: 
+5768-	  -Xbcj filter1,filter2,...,filterN
+5769-		Compress using filter1,filter2,...,filterN in turn
+5770-		(in addition to no filter), and choose the best compression.
+
+Live-build mapping source:
+		if [ -n "${LB_CHROOT_SQUASHFS_COMPRESSION_TYPE}" ]
+		then 
+			MKSQUASHFS_OPTIONS="-comp ${LB_CHROOT_SQUASHFS_COMPRESSION_TYPE} ${MKSQUASHFS_OPTIONS}"
+		else 
+			MKSQUASHFS_OPTIONS="-comp xz ${MKSQUASHFS_OPTIONS}"
+		fi
+
+		if [ -n "${LB_CHROOT_SQUASHFS_COMPRESSION_LEVEL}" ]
+		then
+			MKSQUASHFS_OPTIONS="-Xcompression-level ${LB_CHROOT_SQUASHFS_COMPRESSION_LEVEL} ${MKSQUASHFS_OPTIONS}"
+		fi
+
+		case "${LB_BUILD_WITH_CHROOT}" in
+
+Installed mksquashfs:
+mksquashfs version 4.6.1 (2023/03/25)
+1:4.6.1-1+b1
+
+XZ-specific supported options:
+	  -Xbcj filter1,filter2,...,filterN
+		Compress using filter1,filter2,...,filterN in turn
+		(in addition to no filter), and choose the best compression.
+		Available filters: x86, arm, armthumb, powerpc, sparc, ia64
+	  -Xdict-size <dict-size>
+		Use <dict-size> as the XZ dictionary size.  The dictionary size
+		can be specified as a percentage of the block size, or as an
+		absolute value.  The dictionary size must be less than or equal
+		to the block size and 8192 bytes or larger.  It must also be
+		storable in the xz header as either 2^n or as 2^n+2^(n+1).
+		Example dict-sizes are 75%, 50%, 37.5%, 25%, or 32K, 16K, 8K
+		etc.
+
+Configured canonical compression settings:
+17:  --chroot-filesystem squashfs \
+18:  --chroot-squashfs-compression-type xz \
+
+Existing state (preserved):
+3.6G	chroot
+8.0K	binary
+1.2G	cache
+4.0K	.build
+binary_chroot
+bootstrap
+bootstrap_cache.save
+chroot_apt
+chroot_archives
+chroot_dpkg
+chroot_firmware
+chroot_hacks
+chroot_hooks
+chroot_hostname
+chroot_hosts
+chroot_includes_after_packages
+chroot_includes_before_packages
+chroot_install-packages.install
+chroot_install-packages.live
+chroot_linux-image
+chroot_package-lists.install
+chroot_package-lists.live
+chroot_preseed
+chroot_resolv
+chroot_sysv-rc
+config

@@ -46,3 +46,10 @@ The earlier note that the guest was below the RAM minimum is historical and supe
 - [x] Strengthened user/autologin validation through the generated live-build config and matching LightDM settings; the existing boot configuration already sets up `kernelx` using live-config.
 - [x] Shell syntax, all 14 build dependencies, and the complete non-generating validator pass. Timestamped logs are listed in `BUILD_STATUS.md`.
 - [ ] Actual first-boot GUI login remains to be confirmed after separately approved ISO generation.
+
+## SquashFS build failure follow-up — 2026-12-15 16:50 +05:30
+
+- [x] Traced `-Xcompression-level` to live-build's unconditional mapping of its generic compression-level setting; mksquashfs 4.6.1 does not support it for XZ.
+- [x] Replaced the nonempty level with an empty reset value while retaining XZ; added tool-capability/configuration checks to the non-generating validator.
+- [x] Documented state reuse and approval-required cleanup recovery; no build state was removed.
+- [ ] Retry the gated ISO build only after approval. If retained state cannot resume, stop and request approval before cleaning it.

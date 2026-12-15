@@ -18,6 +18,22 @@ pass "Host platform ${PRETTY_NAME}; $(dpkg --print-architecture)"
 [[ ! -e "$ROOT_DIR/output/KernelX-OS-1.0.0-arm64.iso" ]] && pass 'Expected ISO does not exist' || fail 'Refusing to treat existing ISO as unverified'
 for file in auto/config config/kernelx.conf config/package-lists/base.list config/package-lists/desktop.list config/package-lists/developer.list config/package-lists/mobile.list; do [[ -s "$ROOT_DIR/$file" ]] || fail "missing $file"; done
 pass 'Required live-build configuration and package lists exist'
+command -v mksquashfs >/dev/null 2>&1 || fail 'mksquashfs is required to validate the configured SquashFS compressor'
+rg -Fq -- "--chroot-squashfs-compression-level ''" "$ROOT_DIR/auto/config" || fail 'auto/config must explicitly clear stale generic compression level for XZ'
+squashfs_help="$(mksquashfs -help 2>&1)" || fail 'could not read installed mksquashfs options'
+xz_options="$(awk '
+  /Compressors available and compressor specific options:/ { detailed=1; next }
+  detailed && /^[[:space:]]*xz$/ { in_xz=1; next }
+  detailed && in_xz && /^[[:space:]]*zstd$/ { exit }
+  detailed && in_xz { print }
+' <<< "$squashfs_help")"
+[[ -n "$xz_options" ]] || fail 'installed mksquashfs does not advertise XZ compressor options'
+rg -q -- '-Xdict-size' <<< "$xz_options" || fail 'installed mksquashfs XZ options are missing -Xdict-size'
+rg -q -- '-Xbcj' <<< "$xz_options" || fail 'installed mksquashfs XZ options are missing -Xbcj'
+if rg -q -- '-Xcompression-level' <<< "$xz_options"; then
+  fail 'installed mksquashfs unexpectedly advertises -Xcompression-level for XZ; review the selected build configuration'
+fi
+pass "mksquashfs $(mksquashfs -version 2>&1 | head -n 1) supports XZ without a generic compression-level option"
 for file in \
   config/bootloaders/grub-pc/splash.svg config/bootloaders/grub-pc/splash.png \
   config/bootloaders/grub-pc/live-theme/theme.txt \
@@ -81,8 +97,11 @@ pass 'Shell syntax and executable modes are valid'
 python3 - "$ROOT_DIR" <<'PY'
 import pathlib, sys, xml.etree.ElementTree as ET
 root=pathlib.Path(sys.argv[1])
-for p in root.rglob('*.xml'):
-    if '.git' not in p.parts: ET.parse(p)
+# Validate KernelX-authored XML only. A failed/partial build leaves unpacked
+# Debian package assets below chroot/ and cache/, which are not project inputs.
+for base in (root/'config/includes.chroot', root/'branding/assets'):
+    for p in base.rglob('*.xml'):
+        ET.parse(p)
 for p in (root/'branding/assets').glob('*.svg'): ET.parse(p)
 ET.parse(root/'config/bootloaders/grub-pc/splash.svg')
 print('PASS: XML and SVG documents parse')
@@ -97,6 +116,8 @@ rg -q 'LB_ARCHITECTURE="arm64"' "$tmp/config/bootstrap" || fail 'live-build arch
 rg -q 'LB_IMAGE_TYPE="iso"' "$tmp/config/binary" || fail 'binary image is not ISO'
 rg -q 'LB_BOOTLOADERS="grub-efi"' "$tmp/config/binary" || fail 'UEFI GRUB bootloader not selected'
 rg -q 'LB_CHROOT_FILESYSTEM="squashfs"' "$tmp/config/chroot" || fail 'SquashFS not selected'
+rg -q 'LB_CHROOT_SQUASHFS_COMPRESSION_TYPE="xz"' "$tmp/config/chroot" || fail 'XZ SquashFS compression not selected'
+if rg -q '^LB_CHROOT_SQUASHFS_COMPRESSION_LEVEL="[^"]+"$' "$tmp/config/chroot"; then fail 'generated XZ configuration sets unsupported generic compression level'; fi
 rg -q 'LB_UEFI_SECURE_BOOT="auto"' "$tmp/config/binary" || fail 'UEFI support configuration not selected'
 rg -Fq 'LB_BOOTAPPEND_LIVE="boot=live components quiet splash username=kernelx' "$tmp/config/binary" || fail 'generated live boot command line does not create the kernelx user'
 rg -Fq 'user-fullname=\"KernelX Live User\"' "$tmp/config/binary" || fail 'generated live boot command line does not preserve the live user full name'

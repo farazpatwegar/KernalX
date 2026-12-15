@@ -39,7 +39,13 @@ Tests are configuration and package simulations, not a substitute for a booted-i
 - Host: Debian GNU/Linux 13 (Trixie), ARM64/aarch64, kernel `6.12.121+deb13-arm64`; 4 online CPU threads; `MemTotal=6,060,104 KiB` (passes the `4,194,304 KiB` minimum); 51.9 GiB free on the project filesystem.
 - All 13 dependencies in `config/package-lists/build-host.list` are installed; `scripts/dependency-check.sh` passed.
 - `scripts/validate-prebuild.sh` passed. It resolved all 28 direct target packages to ARM64/`all` candidates and completed a clean APT simulation without removals or prohibited development toolchain packages. Shell syntax/modes, XML/SVG, GRUB splash references and image parity, staged manager/profile parity, and isolated `lb config` checks passed.
-- Configuration inspection confirmed Debian Trixie ARM64 ISO, UEFI GRUB (secure boot auto), XZ level 3 SquashFS, systemd, `kernelx` live account and persistence option, staged Xfce/X11 and LightDM desktop integration, and staged KernelX branding for desktop/login/OS release/GRUB/Plymouth. Debian Installer is disabled.
+- The 16:27 configuration inspection recorded XZ level 3, which is superseded by the later SquashFS compatibility fix below. It also confirmed Debian Trixie ARM64 ISO, UEFI GRUB (secure boot auto), systemd, `kernelx` live account and persistence option, staged Xfce/X11 and LightDM desktop integration, and staged KernelX branding for desktop/login/OS release/GRUB/Plymouth. Debian Installer is disabled.
 - Logs: `logs/system-resources-final-20261215-162733.log`, `logs/prebuild-final-20261215-162733.log`, `logs/apt-target-simulation-final-20261215-162733.log`.
 - Git baseline was clean at commit `b1ab3fd`; only the three newly created logs are untracked artifacts. No ISO generation command, package installation, deletion, or overwrite occurred.
 - Remaining: wait for explicit ISO-generation approval; after that, verify ISO contents/checksum, ARM64 UEFI boot, desktop/runtime behavior, persistence, and performance. Installer compatibility remains unverified.
+
+## SquashFS compression failure and validation — 2026-12-15 16:50 +05:30
+
+- `logs/build-20261215-164055.log` records the failure during `lb binary_rootfs`: live-build passed `-Xcompression-level 3` to XZ. Installed `squashfs-tools 4.6.1-1+b1` advertises only `-Xbcj` and `-Xdict-size` as XZ-specific options.
+- Replaced the nonempty generic compression-level value with an explicit empty reset in `auto/config`, retaining XZ. The pre-build validator verifies installed XZ support and ensures the isolated generated config has an empty compression level.
+- The failed run left chroot, binary, cache, and `.build` state. They were inspected and preserved; no clean, deletion, or rebuild was run.

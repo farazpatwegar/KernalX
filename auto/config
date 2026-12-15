@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 # Deterministic Debian Live Build configuration. This configures inputs only.
+# An empty generic level clears stale generated config without passing an XZ level option.
 lb config noauto \
   --mode debian \
   --distribution trixie \
@@ -16,7 +17,7 @@ lb config noauto \
   --cache-indices true \
   --chroot-filesystem squashfs \
   --chroot-squashfs-compression-type xz \
-  --chroot-squashfs-compression-level 3 \
+  --chroot-squashfs-compression-level '' \
   --initsystem systemd \
   --linux-packages linux-image \
   --uefi-secure-boot auto \

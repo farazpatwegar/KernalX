@@ -10,7 +10,7 @@ The ISO has **not** been generated or boot-tested. The latest non-generating val
 - Live user `kernelx`, LightDM Xfce session
 - Xfce, Thunar/GVfs, NetworkManager, PipeWire
 - Nord Dark styling, Papirus icons, JetBrains Mono, Plank
-- SquashFS with XZ level 3
+- SquashFS with XZ compression and mksquashfs-supported default settings
 - Optional developer profiles via `kernelx-dev`; no language toolchains in the base package lists
 - Live-only configuration; no disk installer is enabled pending compatibility validation
 

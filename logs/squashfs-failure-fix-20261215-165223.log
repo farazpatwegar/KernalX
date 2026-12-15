@@ -1,0 +1,42 @@
+Failure analysis and fix: 2026-12-15T16:52:23+05:30
+Original failed build: logs/build-20261215-164055.log
+5764-P: Preparing squashfs image...
+5765-P: This may take a while.
+5766:mksquashfs: Unrecognised compressor option -Xcompression-level
+5767:mksquashfs: selected compressor "xz".  Options supported: 
+5768-	  -Xbcj filter1,filter2,...,filterN
+5769-		Compress using filter1,filter2,...,filterN in turn
+
+Live-build compression mapping:
+			MKSQUASHFS_OPTIONS="-comp xz ${MKSQUASHFS_OPTIONS}"
+		fi
+
+		if [ -n "${LB_CHROOT_SQUASHFS_COMPRESSION_LEVEL}" ]
+		then
+			MKSQUASHFS_OPTIONS="-Xcompression-level ${LB_CHROOT_SQUASHFS_COMPRESSION_LEVEL} ${MKSQUASHFS_OPTIONS}"
+		fi
+
+
+Installed mksquashfs: mksquashfs version 4.6.1 (2023/03/25)
+Package: 1:4.6.1-1+b1
+XZ-specific options:
+	  -Xbcj filter1,filter2,...,filterN
+		Compress using filter1,filter2,...,filterN in turn
+		(in addition to no filter), and choose the best compression.
+		Available filters: x86, arm, armthumb, powerpc, sparc, ia64
+	  -Xdict-size <dict-size>
+		Use <dict-size> as the XZ dictionary size.  The dictionary size
+		can be specified as a percentage of the block size, or as an
+		absolute value.  The dictionary size must be less than or equal
+		to the block size and 8192 bytes or larger.  It must also be
+		storable in the xz header as either 2^n or as 2^n+2^(n+1).
+		Example dict-sizes are 75%, 50%, 37.5%, 25%, or 32K, 16K, 8K
+		etc.
+Canonical config: 17:  --chroot-filesystem squashfs \
+18:  --chroot-squashfs-compression-type xz \
+Build state retained:
+3.6G	chroot
+8.0K	binary
+1.2G	cache
+4.0K	.build
+no binary/live/filesystem.squashfs

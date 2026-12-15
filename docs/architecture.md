@@ -1,6 +1,6 @@
 # KernelX OS architecture
 
-KernelX OS 1.0.0 is configured as a Debian 13 Trixie ARM64 live system built with Debian Live Build. The target is systemd, UEFI GRUB (`grub-efi`), X11, Xfce 4.20, and LightDM. The root filesystem is SquashFS with XZ level 3 compression. `auto/config` is the single reproducible live-build configuration entry point; running it configures build inputs and does not generate an image.
+KernelX OS 1.0.0 is configured as a Debian 13 Trixie ARM64 live system built with Debian Live Build. The target is systemd, UEFI GRUB (`grub-efi`), X11, Xfce 4.20, and LightDM. The root filesystem is SquashFS with XZ compression and the installed mksquashfs default settings; no generic compression-level option is passed because mksquashfs 4.6.1 does not support that option for XZ. `auto/config` is the single reproducible live-build configuration entry point; running it configures build inputs and does not generate an image.
 
 `config/package-lists/` separates essential live packages, desktop packages, optional developer references, and build-host dependencies. `config/includes.chroot/` contains target filesystem defaults (including the lightweight developer manager and user skeleton). `config/hooks/live/` contains deterministic build-time integration. `config/bootloaders/grub-pc/` supplies custom GRUB theme/splash inputs; Debian live-build uses the same GRUB configuration path for GRUB EFI.
 

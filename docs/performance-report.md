@@ -13,12 +13,12 @@ The 16:08 snapshot measured `MemTotal=4,007,372 KiB` (3.82 GiB), `MemAvailable=3
 - Removed broad `xfce4-goodies`; retained a curated desktop selection.
 - Kept all language SDK/compiler profiles out of the target package lists.
 - Set `--apt-recommends false` and list required X11/desktop integrations explicitly.
-- Selected XZ level 3 for a compromise between compressed size and build CPU cost.
+- Retained XZ SquashFS compression. The installed mksquashfs 4.6.1 supports XZ dictionary-size and BCJ options, but not `-Xcompression-level`; KernelX leaves the compressor-specific level unset and uses the tool's supported defaults.
 - No essential services were disabled; build-time configuration enables graphical target, LightDM, and NetworkManager only.
 
 ## Expected effects (not measured)
 
-These changes should lower package count, storage, idle service activity, and memory use relative to a desktop image bundling development stacks and all Xfce goodies. XZ compression level 3 should use less build CPU than higher XZ levels. No numerical savings are claimed because no target image has been built and measured.
+These changes should lower package count, storage, idle service activity, and memory use relative to a desktop image bundling development stacks and all Xfce goodies. XZ compression remains selected to keep the root filesystem compressed; image size and compression time have not been measured because no successful image has been built.
 
 The clean-state target APT resolver currently reports 514 new packages, zero removals, and no GCC/G++, language SDK, or optional developer profiles. It does include Debian's `cpp` preprocessor because the Xfce session hard-depends on `x11-xserver-utils`, and `gcc-14-base` as a runtime package. Package count is not an ISO-size measurement.
 
