@@ -10,6 +10,8 @@ The build script requires a Debian 13 ARM64 host, working Debian mirror access, 
 
 If a build reports both a TLS failure for `packages.microsoft.com` and `Unable to locate package code`, it is using stale VS Code package/repository configuration. VS Code is not part of the current base image. Synchronize the current project sources on the Debian build host, then run `scripts/apply-branding.sh` and `scripts/validate-prebuild.sh`; validation rejects stale `code` package entries and Microsoft repository sources. Do not disable TLS certificate checks or use `trusted=yes`. Keep the existing `chroot/`, `cache/`, and `.build/` state; do not run `lb clean` to fix this package-list mismatch.
 
+If live-build reports `ln: failed to create symbolic link 'binary/dists/testing/trixie': File exists`, inspect that exact path with `ls -ld` and `readlink`. The build wrapper archives the specific stale self-referencing `trixie` link when its target and parent alias match; it does not remove the distribution tree or other build state. If the link has a different target or type, stop and investigate rather than cleaning `binary/` or running `lb clean`.
+
 ## Live session
 
 The live account is `kernelx`; LightDM is configured for automatic session startup. If the greeter appears, select the Xfce session. NetworkManager is exposed through the panel network applet. Audio uses PipeWire with the Xfce volume plugin. If icons or wallpaper appear missing, check package installation and the staged paths in `config/includes.chroot/usr/share/`.

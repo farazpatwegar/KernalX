@@ -126,6 +126,21 @@ if [[ -f "$binary_iso_marker" && ! -f "$live_iso" ]]; then
   mv -- "$binary_iso_marker" "$stale_iso_marker"
   echo "Archived stale binary_iso stage marker: $stale_iso_marker"
 fi
+# A failed live-build run can leave a self-referencing trixie link beneath
+# the testing alias; preserve that single invalid link outside binary/.
+testing_dists="$ROOT_DIR/binary/dists/testing"
+nested_trixie_link="$testing_dists/trixie"
+if [[ -L "$testing_dists" && "$(readlink -- "$testing_dists")" == trixie &&
+      -L "$nested_trixie_link" && "$(readlink -- "$nested_trixie_link")" == trixie ]]; then
+  [[ -d "$ROOT_DIR/.build" ]] || { echo 'Cannot archive stale trixie link: .build is missing.' >&2; exit 1; }
+  stale_trixie_link="$ROOT_DIR/.build/binary-dists-trixie-self-link-$(date +%Y%m%d-%H%M%S)-$$"
+  [[ ! -e "$stale_trixie_link" && ! -L "$stale_trixie_link" ]] || {
+    echo "Refusing to overwrite stale link archive: $stale_trixie_link" >&2
+    exit 1
+  }
+  mv -- "$nested_trixie_link" "$stale_trixie_link"
+  echo "Archived stale self-referencing distribution link: $stale_trixie_link"
+fi
 lb build
 artifact="$live_iso"
 [[ -f "$artifact" ]] || { echo "live-build completed but expected output missing: $artifact" >&2; exit 1; }
