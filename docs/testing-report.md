@@ -1,5 +1,14 @@
 # Testing report — 2026-12-15
 
+## Release package additions — 2026-12-16
+
+- Added Firefox ESR from Debian Trixie and Microsoft Visual Studio Code from Microsoft's signed ARM64 repository to the default desktop package manifest.
+- The public signing key was fetched from Microsoft's official key URL and is staged from `config/vendor/`. Its SHA-256 is pinned in the validator. The root build staging step copies it and the repository list into `config/archives/` without overwriting differing existing files.
+- Validation now refreshes Debian/security/Microsoft indexes in an isolated temporary APT state and simulates package resolution without host package installation or host source/index modification.
+- Initial syntax pass succeeded: `logs/shell-syntax-release-software-20261216-101246.log`. Initial full validation did not complete: the candidate architecture query for Microsoft `code` used the host APT index rather than the isolated index. The lookup has been corrected; a complete rerun is pending.
+- Current Microsoft ARM64 repository advertises VS Code `1.151.0-1797317939`, about 908 MiB installed. Firefox ESR package metadata reports about 281 MiB installed. The replacement image will be substantially larger than the previous image.
+- No ISO build or cleanup of previous images/build state has occurred. The two prior ISO files remain preserved until replacement checksum and ISO checks pass.
+
 ## Verified
 
 - Host platform: Debian GNU/Linux 13.8 Trixie, ARM64; 4 CPUs, 3.8 GiB RAM, 3.3 GiB swap.
@@ -64,3 +73,9 @@ Tests are configuration and package simulations, not a substitute for a booted-i
 - The guarded build entry point detects a marked-complete kernel stage with no kernel in either supported chroot location, then archives active chroot/installer/binary markers and any binary rootfs cache. It preserves these files while letting live-build repeat incomplete stages.
 - `bash -n` passed. The complete non-generating validator passed at 17:46 +05:30: ARM64 package candidates, host dependency checks, clean APT simulation, SquashFS 4.6.1 XZ capability, resolved live-build config and desktop/branding assets. Logs: `logs/shell-syntax-kernel-missing-20261215-174631.log`, `logs/prebuild-kernel-missing-20261215-174631.log`, and `logs/apt-simulation-kernel-missing-20261215-174631.log`.
 - ISO retry is pending because this session has no interactive sudo authentication. The attempted command exited before the build script ran; see `logs/build-launch-auth-20261215-174911.log`. No `lb clean` or build-state deletion was performed.
+
+## ISO stage resume failure — 2026-12-16
+
+- `logs/build-20261216-093201.log` shows all prior image stages skipped and `binary_iso` skipped as already done; the wrapper then failed because the root-level ISO was absent. The retained marker was stale because the previous wrapper had moved the completed ISO into `output/`.
+- `build/build-iso.sh` now preserves the stale `.build/binary_iso` marker under a unique archive name when the expected root-level ISO is missing, so live-build reruns ISO generation from the retained `binary/` tree.
+- The previous ISO remains in `output/archive/20261216-093155/`; no build state was cleaned or deleted. Shell syntax and the complete non-generating validator passed at 09:36 +05:30. Logs: `logs/shell-syntax-iso-stage-20261216-093556.log`, `logs/prebuild-iso-stage-20261216-093556.log`, and `logs/apt-simulation-iso-stage-20261216-093556.log`. Rebuild results are pending an authenticated sudo terminal.

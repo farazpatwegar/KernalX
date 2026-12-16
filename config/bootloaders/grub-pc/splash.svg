@@ -5,5 +5,5 @@
   <path d="M10 15h115v110H10z"/><path d="M36 43v55l58-55v55"/><path d="M36 70h57"/>
  </g>
  <text x="400" y="330" text-anchor="middle" fill="#eceff4" font-family="DejaVu Sans,sans-serif" font-size="38" font-weight="600">KernelX OS</text>
- <text x="400" y="370" text-anchor="middle" fill="#aeb9ca" font-family="DejaVu Sans,sans-serif" font-size="17" letter-spacing="3">DEBIAN 13 · ARM64</text>
+ <text x="400" y="370" text-anchor="middle" fill="#aeb9ca" font-family="DejaVu Sans,sans-serif" font-size="17" letter-spacing="3">KERNELX OS · ARM64</text>
 </svg>

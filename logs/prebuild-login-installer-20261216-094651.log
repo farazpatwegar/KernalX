@@ -1,0 +1,4 @@
+KernelX pre-build validation (non-generating): 2026-12-16T09:46:51+05:30
+PASS: ripgrep available at /home/debian/.codex/packages/app-server-daemon/releases/0.178.0-aarch64-unknown-linux-musl/codex-path/rg
+PASS: Host platform Debian GNU/Linux 13 (trixie); arm64
+FAIL: Refusing to treat existing ISO as unverified

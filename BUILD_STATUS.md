@@ -1,19 +1,35 @@
 # Build status
 
-Updated: 2026-12-15 (full pre-build recheck, 16:20 +05:30)
+Updated: 2026-12-16 10:14 +05:30 (default browser/editor and release rebuild)
+
+## Current release rebuild
+
+- Owner authorized replacing the older image with a new release build. Two earlier ISO copies are preserved under `output/archive/20261216-093155/` and `output/archive/20261216-094709/` until a replacement passes checksum and ISO validation.
+- The default desktop now includes Firefox ESR from Debian Trixie and Microsoft Visual Studio Code for ARM64 from Microsoft's signed APT repository. The repository key/source are kept in `config/vendor/`; the guarded root build stages them into `config/archives/` before validation and package resolution. Key SHA-256: `2fa9c05d591a1582a9aba276272478c262e95ad00acf60eaee1644d93941e3c6`.
+- The pre-build validator now fetches Debian Trixie, Debian security and Microsoft ARM64 indexes into a temporary directory and simulates the entire selected package transaction without changing host APT state. The image will be larger: the current Code package metadata reports about 908 MiB installed; Firefox ESR is about 281 MiB installed. The existing lean build profile and optional language toolchains remain separate, but the release image is no longer minimal in installed size.
+- `output/archive/` is now ignored by Git. Older ISO files are retained until a replacement has been built and verified, then only those prior ISO/checksum artifacts will be removed as requested.
+- Shell syntax passed at 10:12 +05:30. The first validator attempt stopped before simulation because the architecture lookup used host APT indexes for the Microsoft package; this is being corrected to use the isolated indexes. Logs: `logs/shell-syntax-release-software-20261216-101246.log` and `logs/prebuild-release-software-20261216-101246.log` (incomplete attempt).
+- No fresh ISO build has started. The prior images do not contain the latest installer/login and preinstalled-software changes. Build-state directories and caches remain preserved.
+
+## Current blockers
+
+1. Rerun the complete validator after correcting isolated ARM64 package metadata lookup.
+2. ISO generation requires an authenticated root session; the current shell's `sudo -n` check reports that a password is required.
+3. Boot, login/autologin, installer, browser, VS Code, and checksum verification remain pending the new image.
 
 ## Current state
 
-- Phases 1–4 have historical evidence in `logs/system-audit.log`, `logs/phase3-install.log`, and `logs/phase4-dev-manager-test.log`. Current checks confirm Debian 13 ARM64 and all 13 build-host dependencies installed.
+- Phases 1–4 have historical evidence in `logs/system-audit.log`, `logs/phase3-install.log`, and `logs/phase4-dev-manager-test.log`. Current checks confirm Debian 13 ARM64 and all declared build-host dependencies installed.
 - The earlier DNS failure was caused by sandbox network isolation: sandboxed `getent`, DNS and HTTPS calls failed, while host-level checks show the DHCP-provided resolvers and gateway are healthy. No network configuration was changed. The live resolver is managed by `dhcpcd` on `enp0s1`; NetworkManager and systemd-resolved are not installed/active. Detailed evidence: `logs/network-diagnostics-20261215-1616.log`.
 - Phase 4 Developer Manager acceptance passes: all 16 profile candidate/simulation checks, interactive/help/list/status, cancellation, network/disk failures, already-installed and conflict checks, logging, repeatability, and unchanged package database. Current run: `logs/phase4-dev-manager-test-20261215-1540.log`.
 - Phase 5 desktop configuration is staged for new live users through `/etc/skel`; Xfce 4.20, X11, LightDM autologin, Nord GTK styling, Papirus, JetBrains Mono, Plank startup, Thunar/GVfs, NetworkManager applet, PipeWire audio, and Xfce power/notification integration are selected.
 - Phase 6 original KernelX branding is staged for desktop, login screen, OS release/system information, GRUB, and Plymouth. Continuation review found GRUB themes referenced a missing `splash.png`; `scripts/apply-branding.sh` now stages the KernelX wallpaper at that path, and validation checks both references and image parity.
-- Phase 7 live-build inputs are configured by `auto/config`: Debian 13 Trixie, ARM64, UEFI GRUB, live account `kernelx`, persistence readiness, systemd, ISO image, and XZ SquashFS. The earlier nonempty compression-level setting is corrected in the SquashFS failure update below. Debian Installer is disabled because a compatible ARM64 installer flow is not established.
-- Phase 8 passes in `logs/prebuild-validation-20261215-1618.log`: package candidates, clean target APT simulation, shell syntax/modes, XML/SVG, GRUB splash references, staged developer profiles, isolated `lb config`, all host dependencies, and resource checks. This validates build inputs, not a built ISO or UEFI boot. The APT simulation is preserved separately in `logs/apt-target-simulation-20261215-1618.log`.
+- Phase 7 live-build inputs now enable Debian Installer live mode on ARM64, UEFI GRUB, a `kernelx` live account in both normal and fail-safe boot entries, persistence readiness, systemd, and XZ SquashFS. Debian Live creates the live account at boot with default password `live`; LightDM autologin and greeter logo use KernelX assets. The installer is expected to prompt for an installed-system account and disk configuration.
+- KernelX visual identity now covers GRUB and installer menu labels, LightDM logo/background, `/etc/issue`, OS release display name, and Plymouth. Debian remains recorded as the underlying package base and compatibility family.
+- The updated non-generating validator passed at 09:47 +05:30, including ARM64 package candidates, APT simulation, generated `LB_DEBIAN_INSTALLER=live` config, matching normal/fail-safe usernames, icons and branding inputs, and build resources. Logs: `logs/prebuild-login-installer-20261216-094730.log` and `logs/apt-simulation-login-installer-20261216-094730.log`; shell syntax evidence is in `logs/shell-syntax-login-installer-20261216-094651.log`.
 - Phase 9 package/service choices are minimized and the resource/performance report separates measurements from expected effects. Target runtime performance is not measured.
 - Phase 10 release documentation and checklist are complete for pre-build status.
-- ISO generation has not started. `output/KernelX-OS-1.0.0-arm64.iso` does not exist.
+- The updated configuration has not yet been built. Previous ISO artifacts are preserved under `output/archive/`; the release path is clear for the next build.
 
 ## Verified host and validation results
 
@@ -25,12 +41,12 @@ Updated: 2026-12-15 (full pre-build recheck, 16:20 +05:30)
 
 ## Remaining blockers and next action
 
-1. Adjust guest memory so Linux reports at least `MemTotal: 4194304 kB`; current is `4007372 kB`. Check the actual UTM Memory setting manually. For a 4096 MiB setting, 4352 MiB is a measured-gap-based first setting to test, only with adequate 8 GB Mac headroom.
-2. Stop for explicit user approval before `sudo ./build/build-iso.sh --generate`.
-3. After an approved build, verify ISO/checksum, inspect ARM64 UEFI boot entries, boot in UTM/hardware, test persistence and desktop integrations, and measure actual performance.
-4. No disk installer is configured; compatibility remains unverified.
+1. Rebuild from the updated source with `sudo ./build/build-iso.sh --generate`; the wrapper preserves/reopens stale installer, GRUB, and ISO stages.
+2. Verify the new ISO and checksum, inspect ARM64 UEFI/installer menu entries, and boot-test normal Live, fail-safe Live, and the graphical installer in UTM or hardware.
+3. Confirm the installer creates a user-selected account, installs to a disposable target, and boots the installed system with KernelX branding; test persistence and desktop integrations.
+4. Measure actual boot time, idle RAM/CPU/services, and final installed behavior before calling the image production-ready.
 
-The expected image path is `output/KernelX-OS-1.0.0-arm64.iso`. This repository is at a configuration-complete, pre-build state, not an ISO release. DNS is healthy outside the sandbox; no network repair or ISO build command was run.
+The next expected image path is `output/KernelX-OS-1.0.0-arm64.iso`. This is still a release candidate: the current source changes and installer require a fresh ISO and real ARM64 boot/install acceptance tests.
 
 ## Final pre-build verification — 2026-12-15 16:27 +05:30
 
@@ -93,3 +109,10 @@ This run supersedes earlier resource snapshots in the historical entries above; 
 - `build/build-iso.sh` now detects an existing kernel stage marker when configured Linux packages are enabled but neither supported chroot location contains `vmlinuz-*`. It archives active chroot, installer, and binary markers plus any `cache/binary_rootfs` under unique `.stale-incomplete-kernel-*` names. This preserves the old markers/cache and permits live-build to rerun package/kernel installation and regenerate rootfs. No chroot, binary, or cache directory is deleted.
 - Shell syntax passed. The complete non-generating validator passed at 17:46 +05:30, including package candidates, host dependencies, installed SquashFS XZ support, generated live-build configuration, XML/SVG, desktop/branding and resource checks. Logs: `logs/shell-syntax-kernel-missing-20261215-174631.log`, `logs/prebuild-kernel-missing-20261215-174631.log`, and `logs/apt-simulation-kernel-missing-20261215-174631.log`.
 - A subsequent guarded build launch exited before script execution: this session runs as `debian` (UID 1000), and sudo requires an interactive password. No build state changed. Evidence: `logs/build-launch-auth-20261215-174911.log`. The guarded build has not been retried; current output and build state remain preserved.
+
+## ISO output stage resume failure — 2026-12-16 09:32 +05:30
+
+- The release ISO had been moved into `output/archive/20261216-093155/` with its checksum preserved before the retry. The latest log, `logs/build-20261216-093201.log`, shows `lb binary_iso` skipped because `.build/binary_iso` was marked complete, then the wrapper failed because `/home/debian/KernelX/live-image-arm64.iso` was absent.
+- Root cause: the prior successful wrapper moved live-build's root-level ISO into `output/`, but retained the `binary_iso` completion marker. On retry, live-build trusted the marker and skipped recreating the root-level output.
+- Added a preservation guard to `build/build-iso.sh`: when `.build/binary_iso` exists but `live-image-arm64.iso` does not, archive the marker under a unique name before `lb build`. live-build will then rerun only its ISO stage over the retained `binary/` tree; no ISO, chroot, cache, or other build state is deleted.
+- The original ISO is retained in the timestamped archive. Shell syntax and the complete non-generating validator passed at 09:36 +05:30. Logs: `logs/shell-syntax-iso-stage-20261216-093556.log`, `logs/prebuild-iso-stage-20261216-093556.log`, and `logs/apt-simulation-iso-stage-20261216-093556.log`. The corrected retry still requires an interactive sudo terminal.

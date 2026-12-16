@@ -1,5 +1,15 @@
 # KernelX OS project plan
 
+## Current release work — 2026-12-16
+
+- [x] Add Firefox ESR and official ARM64 Visual Studio Code to the default desktop package set.
+- [x] Add the Microsoft signed repository key/source to build staging and isolate external APT indexes during validation.
+- [x] Ignore archived release ISO artifacts in Git while retaining them until replacement verification.
+- [ ] Rerun shell syntax checks and complete non-generating pre-build validation after fixing the isolated APT candidate lookup.
+- [ ] Build the replacement ISO from current source with the authenticated root build command; preserve chroot/cache and review any resumed-stage errors.
+- [ ] Verify ISO, checksum, ARM64 UEFI boot, automatic live login, guided installer account creation, Firefox and VS Code launch; then remove only the superseded archived ISO and checksum files.
+- [ ] Record installed-size and runtime results before calling the image production-ready.
+
 ## Verified phase status (2026-12-15 final pre-build review)
 
 - [x] Phase 1: `logs/system-audit.log` records the original audit; current checks confirm Debian 13 Trixie ARM64, 4 CPU threads, 3.8 GiB RAM, and 52 GiB free. Host-level DNS works; the earlier failure came from sandbox network isolation. Current network evidence: `logs/network-diagnostics-20261215-1616.log`.
@@ -18,7 +28,7 @@
 1. Adjust VM memory so Linux reports at least 4,194,304 KiB `MemTotal`; current is 4,007,372 KiB. The exact UTM slider value is not exposed in Debian. If UTM currently allocates 4096 MiB, try 4352 MiB only if the 8 GB Mac host has adequate headroom; do not default to 6 GiB. Disk has 52 GiB free and passes the 20 GiB minimum.
 2. Stop for explicit approval before running `sudo ./build/build-iso.sh --generate`.
 3. After approval and a successful build, verify ISO/checksum, inspect UEFI entries and package contents, boot in UTM or supported hardware, and test desktop integrations and persistence.
-4. Measure ISO size and target runtime performance; decide about installer compatibility after separate validation.
+4. Rebuild and verify the newly enabled ARM64 live installer, then complete account/disk-install and runtime acceptance tests.
 
 The expected output is `output/KernelX-OS-1.0.0-arm64.iso`. No ISO exists and no ISO generation command has been run.
 
@@ -27,7 +37,7 @@ The expected output is `output/KernelX-OS-1.0.0-arm64.iso`. No ISO exists and no
 - [x] Current host resource gates: ARM64, 4 CPU threads, 51.9 GiB free disk, `MemTotal=6,060,104 KiB` (threshold: 4,194,304 KiB).
 - [x] All 13 host build dependencies installed; complete non-generating pre-build validator passed, including 28 ARM64/`all` target candidates, clean target APT simulation, desktop/branding/GRUB checks, and isolated ARM64 UEFI live-build configuration.
 - [x] Timestamped evidence saved to `logs/system-resources-final-20261215-162733.log`, `logs/prebuild-final-20261215-162733.log`, and `logs/apt-target-simulation-final-20261215-162733.log`.
-- [ ] Await explicit approval before ISO generation. Then verify resulting ISO/checksum, ARM64 UEFI boot, live desktop integrations, persistence, and performance.
+- [ ] Rebuild after the login and installer changes; verify checksum, ARM64 UEFI boot, user-selected account setup, disk installation, branding, persistence, and runtime performance.
 - [ ] Installer support remains unverified and disabled.
 
 The earlier note that the guest was below the RAM minimum is historical and superseded by this measurement. No build was started.
@@ -71,3 +81,10 @@ The earlier note that the guest was below the RAM minimum is historical and supe
 - [x] Add a preservation-only recovery guard to `build/build-iso.sh`; it archives stale active stage markers and any rootfs cache when the kernel stage is marked complete but no configured kernel exists.
 - [x] Shell syntax and complete non-generating pre-build validation pass. Timestamped logs are listed in `BUILD_STATUS.md`.
 - [ ] Retry the guarded ISO build from a sudo-authenticated terminal; the attempt from this session stopped at sudo before script execution (`logs/build-launch-auth-20261215-174911.log`). Inspect the kernel/rootfs stages, then verify the ISO and checksum. No `lb clean` or stale-state deletion.
+
+## ISO output stage recovery — 2026-12-16
+
+- [x] Diagnose the latest retry: `.build/binary_iso` was stale after the wrapper moved the previous image from the project root to `output/`, so live-build skipped ISO creation.
+- [x] Add a guarded marker archive in `build/build-iso.sh` when the root-level image is missing; preserve the marker and let live-build rerun the ISO stage from `binary/`.
+- [x] Shell syntax and complete non-generating validation pass; timestamped logs are listed in `BUILD_STATUS.md`.
+- [ ] Retry `sudo ./build/build-iso.sh --generate` in an authenticated terminal. The new guard archives the stale ISO marker; verify the resulting ISO and checksum.

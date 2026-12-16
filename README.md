@@ -1,18 +1,20 @@
 # KernelX OS
 
-KernelX OS 1.0.0 is a Debian 13 Trixie ARM64 live desktop configuration designed for UEFI systems and Apple Silicon virtual machines. Its base image uses Xfce 4.20 on X11 and a curated Nord Dark desktop. Optional development environments are installed after boot through `kernelx-dev`.
+KernelX OS 1.0.0 is a Debian 13 Trixie ARM64 desktop for UEFI systems and Apple Silicon virtual machines. It uses Xfce 4.20 on X11 with KernelX Nord branding and a guided disk installer. Firefox ESR and Microsoft Visual Studio Code are included in the default desktop; larger language toolchains remain optional through `kernelx-dev`.
 
-The ISO has **not** been generated or boot-tested. The latest non-generating validation passes, including ARM64 package checks, clean APT simulation, and isolated live-build configuration. Host DNS and Debian HTTPS work outside the network-isolated sandbox. The guest currently exposes 3.82 GiB RAM, below the build script's 4 GiB `MemTotal` threshold; see [BUILD_STATUS.md](BUILD_STATUS.md) for the UTM setting analysis. ISO generation remains gated on that resource requirement and explicit approval.
+The previously generated ISO is archived. The updated installer and login fixes have passed non-generating validation but still require a fresh build and boot test. See [BUILD_STATUS.md](BUILD_STATUS.md) for current build status and logs.
 
 ## Target profile
 
 - Debian 13 Trixie, ARM64, UEFI GRUB
-- Live user `kernelx`, LightDM Xfce session
+- Live session account `kernelx` (password `live` if prompted); LightDM Xfce autologin
+- Graphical Debian Installer live mode for guided disk installation and user account creation
 - Xfce, Thunar/GVfs, NetworkManager, PipeWire
+- Firefox ESR and Visual Studio Code for everyday browsing and coding
 - Nord Dark styling, Papirus icons, JetBrains Mono, Plank
 - SquashFS with XZ compression and mksquashfs-supported default settings
-- Optional developer profiles via `kernelx-dev`; no language toolchains in the base package lists
-- Live-only configuration; no disk installer is enabled pending compatibility validation
+- Optional language and build environments via `kernelx-dev`; VS Code is the preinstalled editor
+- Debian remains the package base; KernelX branding is applied to the boot menu, live desktop, login screen, splash screen, and system identity
 
 ## Project layout
 

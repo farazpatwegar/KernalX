@@ -1,6 +1,7 @@
 # Generated ISO and build artifacts
 output/*.iso
 output/*.iso.*
+output/archive/
 /live-image-arm64.iso
 /live-image-arm64.iso.*
 *.hybrid.iso

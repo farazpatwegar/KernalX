@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="75" viewBox="0 0 800 75">
+  <rect width="800" height="75" fill="#202633"/>
+  <rect x="0" y="0" width="7" height="75" fill="#88c0d0"/>
+  <g transform="translate(17 8) scale(.13)">
+    <path fill="#202633" stroke="#88c0d0" stroke-width="20" d="M145 35h222l110 191-110 191H145L35 226z"/>
+    <path fill="none" stroke="#88c0d0" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" d="M174 137v177m0-83 151-94m-151 94 151 83"/>
+  </g>
+  <text x="100" y="48" fill="#eceff4" font-family="DejaVu Sans,sans-serif" font-size="31" font-weight="600">KernelX OS</text>
+  <text x="618" y="45" fill="#aeb9ca" font-family="DejaVu Sans,sans-serif" font-size="14" letter-spacing="1.5">ARM64 INSTALLER</text>
+</svg>

@@ -24,3 +24,6 @@ fonts-jetbrains-mono
 greybird-gtk-theme
 plymouth
 plymouth-themes
+# Supported ARM64 web browser and editor for the default desktop.
+firefox-esr
+code

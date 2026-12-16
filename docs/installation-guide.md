@@ -2,7 +2,9 @@
 
 ## Live session
 
-The prepared release is intended to boot on ARM64 UEFI systems (including Apple Silicon virtual machines). Select the KernelX live entry in GRUB. The configured live account is `kernelx`; LightDM is configured for a live-session autologin and the desktop should start with the Nord theme. The planned release is live-only: no compatible disk installer has been configured or validated yet.
+The prepared release targets ARM64 UEFI systems, including Apple Silicon virtual machines. In GRUB, choose **Live system (arm64)** for the desktop. The live account is `kernelx` with the Debian Live default password `live` if a prompt appears; LightDM is configured to log this account in automatically. The fail-safe entry now uses the same account.
+
+To install KernelX OS to a disk, choose **KernelX OS graphical installer** (or **Install KernelX OS**) in GRUB. Follow the installer prompts to select language, region, keyboard, disk layout, and create your own account and password. Review the selected target disk carefully before confirming partitioning; installation writes to that disk. The installer copies the live system to the target. The ARM64 installer has been enabled in the build configuration; its complete install flow still needs a UTM or hardware acceptance test before release.
 
 Networking uses NetworkManager; connect through the panel applet. Audio uses PipeWire and the Xfce PulseAudio-compatible panel plugin. Thunar provides file management. Plank starts for each new live user through the Xfce skeleton configuration. Power management follows Xfce defaults.
 

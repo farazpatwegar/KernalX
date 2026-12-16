@@ -1,8 +1,8 @@
 NAME="KernelX OS"
 ID=kernelx
 ID_LIKE=debian
-PRETTY_NAME="KernelX OS 1.0.0 (Debian GNU/Linux 13 Trixie)"
-VERSION="1.0.0 (Trixie)"
+PRETTY_NAME="KernelX OS 1.0.0"
+VERSION="1.0.0"
 VERSION_ID="1.0.0"
 VERSION_CODENAME=trixie
 DEBIAN_CODENAME=trixie

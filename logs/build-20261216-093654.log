@@ -1,0 +1,438 @@
+[2026-12-16 09:36:54] lb config noauto --mode debian --distribution trixie --architectures arm64 --binary-image iso --bootloaders grub-efi --debian-installer none --archive-areas main contrib non-free-firmware --apt-recommends false --apt-indices false --apt-source-archives false --cache-packages true --cache-indices true --chroot-filesystem squashfs --chroot-squashfs-compression-type xz --chroot-squashfs-compression-level --initsystem systemd --linux-packages linux-image --uefi-secure-boot auto --iso-application KernelX OS --iso-publisher KernelX OS Project --iso-volume KERNELX_1_0_0_ARM64 --bootappend-live boot=live components quiet splash username=kernelx hostname=kernelx user-fullname=\"KernelX Live User\" locales=en_US.UTF-8 timezone=UTC keyboard-layouts=us persistence
+P: Updating config tree for a debian/trixie/arm64 system
+P: Symlinking hooks...
+Archived stale binary_iso stage marker: /home/debian/KernelX/.build/binary_iso.stale-missing-iso-20261216-093654-235300
+[2026-12-16 09:36:54] lb build 
+P: live-build 20250505+deb13u1
+P: Building for a debian/trixie/arm64 system
+[2026-12-16 09:36:54] lb bootstrap 
+P: Setting up clean exit handler
+[2026-12-16 09:36:54] lb bootstrap_cache restore
+W: Skipping bootstrap_cache.restore, already done
+[2026-12-16 09:36:54] lb bootstrap_debootstrap 
+P: Begin bootstrapping system...
+W: Skipping bootstrap, already done
+[2026-12-16 09:36:54] lb bootstrap_cache save
+P: Saving bootstrap stage to cache...
+W: Skipping bootstrap_cache.save, already done
+P: Bootstrap stage completed
+P: Begin unmounting filesystems...
+P: Saving caches...
+Reading package lists...
+Building dependency tree...
+[2026-12-16 09:36:54] lb chroot 
+P: Setting up clean exit handler
+[2026-12-16 09:36:54] lb chroot_cache restore
+[2026-12-16 09:36:54] lb chroot_prep install all mode-archives-chroot
+[2026-12-16 09:36:54] lb chroot_devpts install
+P: Begin mounting /dev/pts...
+[2026-12-16 09:36:54] lb chroot_proc install
+P: Begin mounting /proc...
+[2026-12-16 09:36:54] lb chroot_selinuxfs install
+[2026-12-16 09:36:54] lb chroot_sysfs install
+P: Begin mounting /sys...
+[2026-12-16 09:36:54] lb chroot_debianchroot install
+P: Configuring file /etc/debian_chroot
+[2026-12-16 09:36:54] lb chroot_dpkg install
+P: Configuring file /sbin/start-stop-daemon
+dpkg-divert: warning: diverting file '/usr/sbin/start-stop-daemon' from an Essential package with rename is dangerous, use --no-rename
+[2026-12-16 09:36:54] lb chroot_tmpfs install
+[2026-12-16 09:36:54] lb chroot_sysv-rc install
+P: Configuring file /usr/sbin/policy-rc.d
+[2026-12-16 09:36:54] lb chroot_hosts install
+P: Configuring file /etc/hosts
+[2026-12-16 09:36:54] lb chroot_resolv install
+P: Configuring file /etc/resolv.conf
+[2026-12-16 09:36:54] lb chroot_hostname install
+P: Configuring file /etc/hostname
+P: Configuring file /bin/hostname
+dpkg-divert: warning: diverting file '/usr/bin/hostname' from an Essential package with rename is dangerous, use --no-rename
+[2026-12-16 09:36:54] lb chroot_apt install
+P: Configuring file /etc/apt/apt.conf
+[2026-12-16 09:36:54] lb chroot_archives chroot install
+P: Configuring file /etc/apt/sources.list
+Reading package lists...
+Building dependency tree...
+[2026-12-16 09:36:55] lb chroot_linux-image 
+P: Begin scheduling kernel image installation...
+W: Skipping chroot_linux-image, already done
+[2026-12-16 09:36:55] lb chroot_firmware 
+P: Begin scheduling firmware installation...
+W: Skipping chroot_firmware, already done
+[2026-12-16 09:36:55] lb chroot_preseed 
+P: Begin executing local preseeds...
+W: Skipping chroot_preseed, already done
+[2026-12-16 09:36:55] lb chroot_includes_before_packages 
+P: Begin copying chroot includes before packages have been installed...
+W: Skipping chroot_includes_before_packages, already done
+[2026-12-16 09:36:55] lb chroot_package-lists install
+P: Begin queueing installation of package lists (install pass)...
+W: Skipping chroot_package-lists.install, already done
+[2026-12-16 09:36:55] lb chroot_install-packages install
+P: Begin installing packages (install pass)...
+W: Skipping chroot_install-packages.install, already done
+[2026-12-16 09:36:55] lb chroot_package-lists live
+P: Begin queueing installation of package lists (live pass)...
+W: Skipping chroot_package-lists.live, already done
+[2026-12-16 09:36:55] lb chroot_install-packages live
+P: Begin installing packages (live pass)...
+W: Skipping chroot_install-packages.live, already done
+[2026-12-16 09:36:55] lb chroot_includes_after_packages 
+P: Begin copying chroot includes after packages have been installed...
+W: Skipping chroot_includes_after_packages, already done
+[2026-12-16 09:36:55] lb chroot_hooks 
+P: Begin executing hooks...
+W: Skipping chroot_hooks, already done
+[2026-12-16 09:36:55] lb chroot_hacks 
+P: Begin executing hacks...
+W: Skipping chroot_hacks, already done
+[2026-12-16 09:36:55] lb chroot_interactive 
+[2026-12-16 09:36:55] lb chroot_prep remove all mode-archives-chroot
+[2026-12-16 09:36:55] lb chroot_archives chroot remove
+P: Deconfiguring file /etc/apt/sources.list
+Get:1 http://security.debian.org trixie-security InRelease [43.4 kB]
+Get:2 http://deb.debian.org/debian trixie InRelease [140 kB]
+Get:3 http://security.debian.org trixie-security/main arm64 Packages [330 kB]
+Get:4 http://deb.debian.org/debian trixie-updates InRelease [47.3 kB]
+Get:5 http://deb.debian.org/debian trixie/main arm64 Packages [9615 kB]
+Get:6 http://security.debian.org trixie-security/main Translation-en [196 kB]
+Get:7 http://security.debian.org trixie-security/contrib arm64 Packages [3152 B]
+Get:8 http://security.debian.org trixie-security/contrib Translation-en [2564 B]
+Get:9 http://security.debian.org trixie-security/non-free-firmware Translation-en [352 B]
+Get:10 http://deb.debian.org/debian trixie/main Translation-en [6486 kB]
+Get:11 http://deb.debian.org/debian trixie/contrib arm64 Packages [48.4 kB]
+Get:12 http://deb.debian.org/debian trixie/contrib Translation-en [49.6 kB]
+Get:13 http://deb.debian.org/debian trixie/non-free-firmware arm64 Packages [6484 B]
+Get:14 http://deb.debian.org/debian trixie/non-free-firmware Translation-en [4704 B]
+Get:15 http://deb.debian.org/debian trixie-updates/main arm64 Packages [1108 B]
+Get:16 http://deb.debian.org/debian trixie-updates/main Translation-en [1032 B]
+Fetched 17.0 MB in 1s (11.9 MB/s)
+Reading package lists...
+[2026-12-16 09:36:57] lb chroot_apt remove
+P: Deconfiguring file /etc/apt/apt.conf
+[2026-12-16 09:36:57] lb chroot_hostname remove
+P: Deconfiguring file /etc/hostname
+P: Deconfiguring file /bin/hostname
+[2026-12-16 09:36:57] lb chroot_resolv remove
+P: Deconfiguring file /etc/resolv.conf
+[2026-12-16 09:36:57] lb chroot_hosts remove
+P: Deconfiguring file /etc/hosts
+[2026-12-16 09:36:57] lb chroot_sysv-rc remove
+P: Deconfiguring file /usr/sbin/policy-rc.d
+[2026-12-16 09:36:57] lb chroot_tmpfs remove
+[2026-12-16 09:36:57] lb chroot_dpkg remove
+P: Deconfiguring file /sbin/start-stop-daemon
+[2026-12-16 09:36:57] lb chroot_debianchroot remove
+P: Deconfiguring file /etc/debian_chroot
+[2026-12-16 09:36:57] lb chroot_sysfs remove
+P: Begin unmounting /sys...
+[2026-12-16 09:36:57] lb chroot_selinuxfs remove
+[2026-12-16 09:36:57] lb chroot_proc remove
+P: Begin unmounting /proc...
+[2026-12-16 09:36:57] lb chroot_devpts remove
+P: Begin unmounting /dev/pts...
+[2026-12-16 09:36:57] lb chroot_cache save
+P: Chroot stage completed
+P: Begin unmounting filesystems...
+P: Saving caches...
+Reading package lists...
+Building dependency tree...
+[2026-12-16 09:36:58] lb installer 
+P: Setting up clean exit handler
+[2026-12-16 09:36:58] lb installer_chroot 
+P: Begin copying chroot for the installer...
+[2026-12-16 09:37:06] lb chroot_prep install all mode-archives-chroot
+[2026-12-16 09:37:06] lb chroot_devpts install
+P: Begin mounting /dev/pts...
+[2026-12-16 09:37:06] lb chroot_proc install
+P: Begin mounting /proc...
+[2026-12-16 09:37:06] lb chroot_selinuxfs install
+[2026-12-16 09:37:06] lb chroot_sysfs install
+P: Begin mounting /sys...
+[2026-12-16 09:37:06] lb chroot_debianchroot install
+P: Configuring file /etc/debian_chroot
+[2026-12-16 09:37:06] lb chroot_dpkg install
+P: Configuring file /sbin/start-stop-daemon
+dpkg-divert: warning: diverting file '/usr/sbin/start-stop-daemon' from an Essential package with rename is dangerous, use --no-rename
+[2026-12-16 09:37:06] lb chroot_tmpfs install
+[2026-12-16 09:37:06] lb chroot_sysv-rc install
+P: Configuring file /usr/sbin/policy-rc.d
+[2026-12-16 09:37:06] lb chroot_hosts install
+P: Configuring file /etc/hosts
+[2026-12-16 09:37:06] lb chroot_resolv install
+P: Configuring file /etc/resolv.conf
+[2026-12-16 09:37:06] lb chroot_hostname install
+P: Configuring file /etc/hostname
+P: Configuring file /bin/hostname
+dpkg-divert: warning: diverting file '/usr/bin/hostname' from an Essential package with rename is dangerous, use --no-rename
+[2026-12-16 09:37:06] lb chroot_apt install
+P: Configuring file /etc/apt/apt.conf
+[2026-12-16 09:37:06] lb chroot_archives chroot install
+P: Configuring file /etc/apt/sources.list
+Reading package lists...
+Building dependency tree...
+[2026-12-16 09:37:09] lb installer_debian-installer 
+P: No installer wanted, skipping...
+[2026-12-16 09:37:09] lb installer_preseed 
+[2026-12-16 09:37:09] lb chroot_prep remove all mode-archives-chroot
+[2026-12-16 09:37:09] lb chroot_archives chroot remove
+P: Deconfiguring file /etc/apt/sources.list
+Get:1 http://deb.debian.org/debian trixie InRelease [140 kB]
+Get:2 http://security.debian.org trixie-security InRelease [43.4 kB]
+Get:3 http://deb.debian.org/debian trixie-updates InRelease [47.3 kB]
+Get:4 http://security.debian.org trixie-security/main arm64 Packages [330 kB]
+Get:5 http://deb.debian.org/debian trixie/main arm64 Packages [9615 kB]
+Get:6 http://security.debian.org trixie-security/main Translation-en [196 kB]
+Get:7 http://security.debian.org trixie-security/contrib arm64 Packages [3152 B]
+Get:8 http://security.debian.org trixie-security/contrib Translation-en [2564 B]
+Get:9 http://security.debian.org trixie-security/non-free-firmware Translation-en [352 B]
+Get:10 http://deb.debian.org/debian trixie/main Translation-en [6486 kB]
+Get:11 http://deb.debian.org/debian trixie/contrib arm64 Packages [48.4 kB]
+Get:12 http://deb.debian.org/debian trixie/contrib Translation-en [49.6 kB]
+Get:13 http://deb.debian.org/debian trixie/non-free-firmware arm64 Packages [6484 B]
+Get:14 http://deb.debian.org/debian trixie/non-free-firmware Translation-en [4704 B]
+Get:15 http://deb.debian.org/debian trixie-updates/main arm64 Packages [1108 B]
+Get:16 http://deb.debian.org/debian trixie-updates/main Translation-en [1032 B]
+Fetched 17.0 MB in 2s (10.6 MB/s)
+Reading package lists...
+[2026-12-16 09:37:11] lb chroot_apt remove
+P: Deconfiguring file /etc/apt/apt.conf
+[2026-12-16 09:37:11] lb chroot_hostname remove
+P: Deconfiguring file /etc/hostname
+P: Deconfiguring file /bin/hostname
+[2026-12-16 09:37:11] lb chroot_resolv remove
+P: Deconfiguring file /etc/resolv.conf
+[2026-12-16 09:37:11] lb chroot_hosts remove
+P: Deconfiguring file /etc/hosts
+[2026-12-16 09:37:11] lb chroot_sysv-rc remove
+P: Deconfiguring file /usr/sbin/policy-rc.d
+[2026-12-16 09:37:11] lb chroot_tmpfs remove
+[2026-12-16 09:37:11] lb chroot_dpkg remove
+P: Deconfiguring file /sbin/start-stop-daemon
+[2026-12-16 09:37:11] lb chroot_debianchroot remove
+P: Deconfiguring file /etc/debian_chroot
+[2026-12-16 09:37:11] lb chroot_sysfs remove
+P: Begin unmounting /sys...
+[2026-12-16 09:37:11] lb chroot_selinuxfs remove
+[2026-12-16 09:37:11] lb chroot_proc remove
+P: Begin unmounting /proc...
+[2026-12-16 09:37:11] lb chroot_devpts remove
+P: Begin unmounting /dev/pts...
+P: Installer stage completed
+P: Begin unmounting filesystems...
+P: Saving caches...
+Reading package lists...
+Building dependency tree...
+[2026-12-16 09:37:11] lb binary 
+P: Setting up clean exit handler
+[2026-12-16 09:37:11] lb binary_chroot 
+P: Begin copying chroot...
+W: Skipping binary_chroot, already done
+[2026-12-16 09:37:11] lb chroot_prep install devpts proc selinuxfs sysfs
+[2026-12-16 09:37:11] lb chroot_devpts install
+P: Begin mounting /dev/pts...
+[2026-12-16 09:37:11] lb chroot_proc install
+P: Begin mounting /proc...
+[2026-12-16 09:37:11] lb chroot_selinuxfs install
+[2026-12-16 09:37:11] lb chroot_sysfs install
+P: Begin mounting /sys...
+[2026-12-16 09:37:11] lb chroot_prep install dpkg tmpfs sysv-rc hosts resolv hostname apt mode-apt-install-binary mode-archives-chroot
+[2026-12-16 09:37:11] lb chroot_dpkg install
+P: Configuring file /sbin/start-stop-daemon
+dpkg-divert: warning: diverting file '/usr/sbin/start-stop-daemon' from an Essential package with rename is dangerous, use --no-rename
+[2026-12-16 09:37:11] lb chroot_tmpfs install
+[2026-12-16 09:37:11] lb chroot_sysv-rc install
+P: Configuring file /usr/sbin/policy-rc.d
+[2026-12-16 09:37:11] lb chroot_hosts install
+P: Configuring file /etc/hosts
+[2026-12-16 09:37:11] lb chroot_resolv install
+P: Configuring file /etc/resolv.conf
+[2026-12-16 09:37:11] lb chroot_hostname install
+P: Configuring file /etc/hostname
+P: Configuring file /bin/hostname
+dpkg-divert: warning: diverting file '/usr/bin/hostname' from an Essential package with rename is dangerous, use --no-rename
+[2026-12-16 09:37:11] lb chroot_apt install-binary
+P: Configuring file /etc/apt/apt.conf
+[2026-12-16 09:37:11] lb chroot_archives chroot install
+P: Configuring file /etc/apt/sources.list
+Reading package lists...
+Building dependency tree...
+[2026-12-16 09:37:12] lb binary_rootfs 
+P: Begin building root filesystem image...
+W: Skipping binary_rootfs, already done
+[2026-12-16 09:37:12] lb binary_dm-verity 
+[2026-12-16 09:37:12] lb binary_manifest 
+P: Begin creating manifest...
+W: Skipping binary_manifest, already done
+[2026-12-16 09:37:12] lb binary_package-lists 
+P: Begin installing local package lists...
+W: Skipping binary_package-lists, already done
+[2026-12-16 09:37:12] lb binary_linux-image 
+P: Begin install linux-image...
+W: Skipping binary_linux-image, already done
+[2026-12-16 09:37:12] lb binary_memtest 
+[2026-12-16 09:37:12] lb binary_grub-legacy 
+[2026-12-16 09:37:12] lb binary_grub-pc 
+[2026-12-16 09:37:12] lb binary_grub_cfg 
+P: Begin installing config for grub-pc and/or grub-efi, and loopback support...
+W: Skipping binary_grub_cfg, already done
+[2026-12-16 09:37:12] lb binary_syslinux 
+[2026-12-16 09:37:12] lb binary_disk 
+P: Begin installing disk information...
+W: Skipping binary_disk, already done
+[2026-12-16 09:37:12] lb binary_loadlin 
+[2026-12-16 09:37:12] lb binary_win32-loader 
+[2026-12-16 09:37:12] lb binary_includes 
+P: Begin copying binary includes...
+W: Skipping binary_includes, already done
+[2026-12-16 09:37:13] lb binary_grub-efi 
+P: Begin preparing Grub based EFI support...
+W: Skipping binary_grub-efi, already done
+[2026-12-16 09:37:13] lb binary_bootloader_splash 
+P: Begin preparing the bootloader splash image...
+W: Skipping binary_bootloader_splash, already done
+[2026-12-16 09:37:13] lb binary_hooks 
+P: Begin executing hooks...
+W: Skipping binary_hooks, already done
+[2026-12-16 09:37:13] lb binary_checksums 
+W: Skipping binary_checksums, already done
+[2026-12-16 09:37:13] lb binary_iso 
+P: Begin building binary iso image...
+Reading package lists...
+Building dependency tree...
+The following additional packages will be installed:
+  libburn4t64 libisoburn1t64 libisofs6t64 libjte2
+Suggested packages:
+  xorriso-tcltk jigit cdck
+Recommended packages:
+  syslinux-common
+The following NEW packages will be installed:
+  isolinux libburn4t64 libisoburn1t64 libisofs6t64 libjte2 xorriso
+0 upgraded, 6 newly installed, 0 to remove and 11 not upgraded.
+Need to get 1086 kB/1172 kB of archives.
+After this operation, 2841 kB of additional disk space will be used.
+Get:1 http://deb.debian.org/debian trixie/main arm64 libburn4t64 arm64 1.5.6-1.1+b1 [152 kB]
+Get:2 http://deb.debian.org/debian trixie/main arm64 libjte2 arm64 1.22-4+b2 [28.0 kB]
+Get:3 http://deb.debian.org/debian trixie/main arm64 libisofs6t64 arm64 1.5.6.pl01-1.1+b1 [204 kB]
+Get:4 http://deb.debian.org/debian trixie/main arm64 libisoburn1t64 arm64 1.5.6-1.2+b1 [379 kB]
+Get:5 http://deb.debian.org/debian trixie/main arm64 xorriso arm64 1.5.6-1.2+b1 [323 kB]
+Fetched 1086 kB in 0s (7945 kB/s)
+Selecting previously unselected package isolinux.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 7813 files and directories currently installed.)
+Preparing to unpack .../0-isolinux_3%3a6.04~git20190206.bf6db5b4+dfsg1-3.1_all.deb ...
+Unpacking isolinux (3:6.04~git20190206.bf6db5b4+dfsg1-3.1) ...
+Selecting previously unselected package libburn4t64:arm64.
+Preparing to unpack .../1-libburn4t64_1.5.6-1.1+b1_arm64.deb ...
+Unpacking libburn4t64:arm64 (1.5.6-1.1+b1) ...
+Selecting previously unselected package libjte2:arm64.
+Preparing to unpack .../2-libjte2_1.22-4+b2_arm64.deb ...
+Unpacking libjte2:arm64 (1.22-4+b2) ...
+Selecting previously unselected package libisofs6t64:arm64.
+Preparing to unpack .../3-libisofs6t64_1.5.6.pl01-1.1+b1_arm64.deb ...
+Unpacking libisofs6t64:arm64 (1.5.6.pl01-1.1+b1) ...
+Selecting previously unselected package libisoburn1t64:arm64.
+Preparing to unpack .../4-libisoburn1t64_1.5.6-1.2+b1_arm64.deb ...
+Unpacking libisoburn1t64:arm64 (1.5.6-1.2+b1) ...
+Selecting previously unselected package xorriso.
+Preparing to unpack .../5-xorriso_1.5.6-1.2+b1_arm64.deb ...
+Unpacking xorriso (1.5.6-1.2+b1) ...
+Setting up isolinux (3:6.04~git20190206.bf6db5b4+dfsg1-3.1) ...
+Setting up libjte2:arm64 (1.22-4+b2) ...
+Setting up libisofs6t64:arm64 (1.5.6.pl01-1.1+b1) ...
+Setting up libburn4t64:arm64 (1.5.6-1.1+b1) ...
+Setting up libisoburn1t64:arm64 (1.5.6-1.2+b1) ...
+Setting up xorriso (1.5.6-1.2+b1) ...
+Processing triggers for libc-bin (2.41-12+deb13u5) ...
+xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+
+xorriso : NOTE : Environment variable SOURCE_DATE_EPOCH encountered with value 1797394014
+Drive current: -outdev 'stdio:live-image-arm64.iso'
+Media current: stdio file, overwriteable
+Media status : is blank
+Media summary: 0 sessions, 0 data blocks, 0 data, 46.8g free
+xorriso : NOTE : -as mkisofs: Ignored option '-cache-inodes'
+xorriso : WARNING : -volid text is too long for Joliet (19 > 16)
+Added to ISO image: directory '/'='/binary'
+xorriso : UPDATE :    1239 files added in 1 seconds
+xorriso : UPDATE :    1239 files added in 1 seconds
+xorriso : UPDATE :  0.46% done
+xorriso : UPDATE :  16.64% done
+xorriso : UPDATE :  19.66% done, estimate finish Wed Dec 16 04:07:26 2026
+xorriso : UPDATE :  23.36% done, estimate finish Wed Dec 16 04:07:29 2026
+xorriso : UPDATE :  27.50% done, estimate finish Wed Dec 16 04:07:30 2026
+xorriso : UPDATE :  32.32% done, estimate finish Wed Dec 16 04:07:31 2026
+xorriso : UPDATE :  37.08% done, estimate finish Wed Dec 16 04:07:31 2026
+xorriso : UPDATE :  44.21% done, estimate finish Wed Dec 16 04:07:31 2026
+xorriso : UPDATE :  52.37% done, estimate finish Wed Dec 16 04:07:30 2026
+xorriso : UPDATE :  59.59% done, estimate finish Wed Dec 16 04:07:30 2026
+xorriso : UPDATE :  61.95% done, estimate finish Wed Dec 16 04:07:31 2026
+xorriso : UPDATE :  66.12% done, estimate finish Wed Dec 16 04:07:31 2026
+xorriso : UPDATE :  71.07% done, estimate finish Wed Dec 16 04:07:31 2026
+xorriso : UPDATE :  75.50% done, estimate finish Wed Dec 16 04:07:32 2026
+xorriso : UPDATE :  79.37% done, estimate finish Wed Dec 16 04:07:32 2026
+xorriso : UPDATE :  81.36% done, estimate finish Wed Dec 16 04:07:32 2026
+xorriso : UPDATE :  81.95% done, estimate finish Wed Dec 16 04:07:34 2026
+xorriso : UPDATE :  90.45% done, estimate finish Wed Dec 16 04:07:33 2026
+xorriso : UPDATE :  92.29% done
+xorriso : UPDATE :  96.46% done
+ISO image produced: 788976 sectors
+Written to medium : 788976 sectors at LBA 0
+Writing to 'stdio:live-image-arm64.iso' completed successfully.
+
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following packages will be REMOVED:
+  isolinux* libburn4t64* libisoburn1t64* libisofs6t64* libjte2* xorriso*
+0 upgraded, 0 newly installed, 6 to remove and 11 not upgraded.
+After this operation, 2841 kB disk space will be freed.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 7892 files and directories currently installed.)
+Removing isolinux (3:6.04~git20190206.bf6db5b4+dfsg1-3.1) ...
+Removing xorriso (1.5.6-1.2+b1) ...
+Removing libisoburn1t64:arm64 (1.5.6-1.2+b1) ...
+Removing libburn4t64:arm64 (1.5.6-1.1+b1) ...
+Removing libisofs6t64:arm64 (1.5.6.pl01-1.1+b1) ...
+Removing libjte2:arm64 (1.22-4+b2) ...
+Processing triggers for libc-bin (2.41-12+deb13u5) ...
+[2026-12-16 09:37:35] lb binary_onie 
+[2026-12-16 09:37:35] lb binary_netboot 
+[2026-12-16 09:37:35] lb binary_tar 
+[2026-12-16 09:37:35] lb binary_hdd 
+[2026-12-16 09:37:35] lb binary_zsync 
+[2026-12-16 09:37:35] lb chroot_prep remove dpkg tmpfs sysv-rc hosts resolv hostname apt
+[2026-12-16 09:37:35] lb chroot_apt remove
+P: Deconfiguring file /etc/apt/apt.conf
+[2026-12-16 09:37:35] lb chroot_hostname remove
+P: Deconfiguring file /etc/hostname
+P: Deconfiguring file /bin/hostname
+[2026-12-16 09:37:35] lb chroot_resolv remove
+P: Deconfiguring file /etc/resolv.conf
+[2026-12-16 09:37:35] lb chroot_hosts remove
+P: Deconfiguring file /etc/hosts
+[2026-12-16 09:37:35] lb chroot_sysv-rc remove
+P: Deconfiguring file /usr/sbin/policy-rc.d
+[2026-12-16 09:37:35] lb chroot_tmpfs remove
+[2026-12-16 09:37:35] lb chroot_dpkg remove
+P: Deconfiguring file /sbin/start-stop-daemon
+[2026-12-16 09:37:35] lb chroot_prep remove devpts proc selinuxfs sysfs
+[2026-12-16 09:37:35] lb chroot_sysfs remove
+P: Begin unmounting /sys...
+[2026-12-16 09:37:35] lb chroot_selinuxfs remove
+[2026-12-16 09:37:35] lb chroot_proc remove
+P: Begin unmounting /proc...
+[2026-12-16 09:37:35] lb chroot_devpts remove
+P: Begin unmounting /dev/pts...
+P: Binary stage completed
+P: Begin unmounting filesystems...
+P: Saving caches...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+[2026-12-16 09:37:35] lb source 
+P: Source stage disabled, skipping
+P: Build completed successfully
+SHA-256 written: /home/debian/KernelX/output/KernelX-OS-1.0.0-arm64.iso.sha256
+ISO generated: /home/debian/KernelX/output/KernelX-OS-1.0.0-arm64.iso
