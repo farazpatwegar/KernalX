@@ -18,7 +18,16 @@ network-manager-gnome
 mate-polkit
 pipewire-audio
 pavucontrol
-plank
+xfce4-whiskermenu-plugin
+xfce4-docklike-plugin
+xfce4-pulseaudio-plugin
+# SVG icon loader: required because apt-recommends is off.
+librsvg2-common
+x11-xserver-utils
+mousepad
+ristretto
+xfce4-screenshooter
+xfce4-taskmanager
 papirus-icon-theme
 fonts-jetbrains-mono
 greybird-gtk-theme

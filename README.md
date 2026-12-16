@@ -2,6 +2,27 @@
 
 KernelX OS is a lightweight, developer-friendly Debian desktop for ARM64 UEFI computers and Apple Silicon virtual machines. It aims to provide a usable graphical desktop and browser while keeping language toolchains and heavyweight developer applications opt-in.
 
+![KernelX desktop](docs/images/desktop.png)
+
+![Start menu](docs/images/start-menu.png)
+
+*Preview rendered from this repo's configuration on Xfce 4.18 in a virtual display; verify the final look on the Trixie image.*
+
+## Quick start
+
+On a Debian 13 ARM64 build host:
+
+```sh
+git clone https://github.com/farazpatwegar/KernalX.git && cd KernalX
+sudo ./build.sh --fresh
+```
+
+Then boot the ISO in UTM, or write it to a USB drive:
+
+```sh
+sudo ./scripts/write-usb.sh output/KernelX-OS-1.0.0-arm64.iso /dev/sdX
+```
+
 > **Release status:** This source tree is a release candidate, not a verified stable release. The current ISO must be built and then tested on ARM64 hardware or UTM before release. In particular, graphical installation, installed-system boot, persistence, and runtime performance are not yet acceptance-tested. Do not install it on a disk containing valuable data.
 
 ## Purpose
@@ -13,8 +34,12 @@ KernelX OS is a lightweight, developer-friendly Debian desktop for ARM64 UEFI co
 
 ## Features
 
-- Xfce desktop on X11 with LightDM, Thunar, a terminal, power management, and notifications.
-- Firefox ESR configured as the default browser.
+- Xfce desktop on X11 with one bottom taskbar: searchable start menu, pinned and running apps, tray, clock, show-desktop.
+- Six original wallpapers (switch with **Next Wallpaper** or `kernelx-wallpaper <name>`).
+- Nord dark theme, Papirus icons and KernelX app icons.
+- HiDPI auto-detection on first login; change any time with `kernelx-display 1|2`.
+- **KernelX Setup** for updates, time zone, firewall and developer tools.
+- Firefox ESR, Thunar, terminal, text editor, image viewer, screenshot tool and task manager.
 - NetworkManager for networking and PipeWire for audio.
 - KernelX visual identity across the desktop, login, boot menu, and splash configuration.
 - Debian Live ARM64 UEFI boot configuration and a `kernelx` live account. LightDM is configured to start the Xfce live desktop automatically without a login prompt.
@@ -35,13 +60,10 @@ Networking is managed from the desktop panel. Firefox ESR is available from the 
 Build only on a Debian 13 Trixie ARM64 host (physical or virtual), with working Debian mirror access, at least 4 GiB of Linux-visible RAM, and at least 20 GiB free disk space. macOS and x86_64 are not supported build hosts for this configuration.
 
 ```sh
-sudo ./scripts/install-build-dependencies.sh
-./scripts/dependency-check.sh
-./scripts/validate-prebuild.sh
-sudo ./build/build-iso.sh --generate
+sudo ./build.sh          # or: sudo ./build.sh --fresh
 ```
 
-The dependency installer may install missing Debian build packages. The validator is non-generating; the final command explicitly runs the ISO build and requires root. It writes the ISO to `output/KernelX-OS-1.0.0-arm64.iso` and a SHA-256 sidecar beside it. Read [Build and release guide](docs/build-instructions.md) before generating, especially if an older image or unfinished live-build state exists.
+`build.sh` installs missing build dependencies, validates, builds and verifies. Use `--fresh` after changing package lists or `config/includes.chroot`, because live-build skips stages it already completed. It writes the ISO to `output/KernelX-OS-1.0.0-arm64.iso` and a SHA-256 sidecar beside it. Read [Build and release guide](docs/build-instructions.md) before generating, especially if an older image or unfinished live-build state exists.
 
 Verify the image before sharing:
 

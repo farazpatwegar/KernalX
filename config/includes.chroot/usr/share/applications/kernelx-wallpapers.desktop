@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Next Wallpaper
+Comment=Switch to the next KernelX wallpaper
+Exec=/usr/local/bin/kernelx-wallpaper next
+Icon=kernelx-wallpapers
+Terminal=false
+Categories=Settings;DesktopSettings;

@@ -1,0 +1,31 @@
+#!/bin/bash
+# kernelx-wallpaper list | <name> | next
+set -euo pipefail
+dir=/usr/share/backgrounds/kernelx
+shopt -s nullglob
+walls=("$dir"/kernelx-*.jpg)
+(( ${#walls[@]} )) || { echo "No wallpapers in $dir" >&2; exit 1; }
+state="${XDG_CONFIG_HOME:-$HOME/.config}/kernelx/wallpaper"
+
+case "${1:-list}" in
+  list) for w in "${walls[@]}"; do n=${w##*/kernelx-}; echo "${n%.jpg}"; done; exit 0 ;;
+  next)
+    current="$(cat "$state" 2>/dev/null || true)"; pick=${walls[0]}
+    for i in "${!walls[@]}"; do
+      if [[ ${walls[i]} == "$current" ]]; then pick=${walls[(i + 1) % ${#walls[@]}]}; fi
+    done ;;
+  *) pick="$dir/kernelx-$1.jpg"; [[ -f $pick ]] || { echo "Unknown wallpaper: $1" >&2; exit 2; } ;;
+esac
+
+# Xfce names backdrop keys after the real output (Virtual-1, HDMI-1, ...).
+mapfile -t monitors < <(xrandr --query | awk '$2 == "connected" {print $1}')
+(( ${#monitors[@]} )) || monitors=(0)
+for m in "${monitors[@]}"; do
+  for ws in 0 1; do
+    base="/backdrop/screen0/monitor$m/workspace$ws"
+    xfconf-query -c xfce4-desktop -p "$base/last-image" -n -t string -s "$pick"
+    xfconf-query -c xfce4-desktop -p "$base/image-style" -n -t int -s 5
+  done
+done
+mkdir -p "${state%/*}"
+echo "$pick" > "$state"

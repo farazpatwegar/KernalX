@@ -1,0 +1,15 @@
+#!/bin/bash
+# Post-install setup. Every step asks first.
+set -uo pipefail
+ask() { local a; read -rp "$1 [y/N] " a; [[ $a == [yY]* ]]; }
+[[ $EUID -ne 0 ]] || { echo "Run as your normal user (sudo is used when needed)." >&2; exit 1; }
+
+echo "== KernelX setup =="
+if ask "Update all packages?"; then sudo apt-get update && sudo apt-get full-upgrade; fi
+if ask "Change time zone?"; then sudo dpkg-reconfigure tzdata; fi
+if ask "Install and enable a firewall (ufw, blocks incoming)?"; then
+  sudo apt-get install -y ufw && sudo ufw default deny incoming && sudo ufw default allow outgoing && sudo ufw --force enable
+fi
+if ask "Set up developer tools now?"; then kernelx-dev; fi
+echo "Done."
+read -rp "Press Enter to close." _

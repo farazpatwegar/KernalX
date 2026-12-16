@@ -11,7 +11,7 @@ for file in \
   config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml \
   config/includes.chroot/etc/skel/.config/xfce4/helpers.rc \
   config/includes.chroot/etc/lightdm/lightdm-gtk-greeter.conf \
-  config/includes.chroot/etc/skel/.config/autostart/plank.desktop; do
+  config/includes.chroot/etc/skel/.config/autostart/kernelx-session.desktop; do
   [[ -s "$ROOT_DIR/$file" ]] || { echo "Missing desktop configuration: $file" >&2; exit 1; }
   echo "Verified $file"
 done

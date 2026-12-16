@@ -146,7 +146,7 @@ while IFS= read -r list; do
     [[ "$architecture" == arm64 || "$architecture" == all ]] || fail "$package candidate is not ARM64/all (${architecture:-unknown})"
     printf 'APT ARM64 candidate: %-30s %s (%s)\n' "$package" "$candidate" "$architecture"
   done < <(awk 'NF && $1 !~ /^#/ {print $1}' "$list")
-done < <(find "$ROOT_DIR/config/package-lists" -maxdepth 1 -name '*.list' ! -name 'build-host.list' -print | sort)
+done < <(find "$ROOT_DIR/config/package-lists" -maxdepth 1 -name '*.list' -print | sort)
 rg -Fxq 'firefox-esr' "$ROOT_DIR/config/package-lists/desktop.list" || fail 'Firefox ESR is not included as the default browser'
 if rg -ni '^[[:space:]]*code([[:space:]]|$)' "$ROOT_DIR/config/package-lists"; then fail 'Visual Studio Code must remain outside the base image'; fi
 pass 'Firefox ESR is the default browser; Visual Studio Code remains optional'

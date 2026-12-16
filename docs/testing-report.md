@@ -52,7 +52,7 @@ Tests are configuration and package simulations, not a substitute for a booted-i
 ## Final pre-build verification — 2026-12-15 16:27 +05:30
 
 - Host: Debian GNU/Linux 13 (Trixie), ARM64/aarch64, kernel `6.12.121+deb13-arm64`; 4 online CPU threads; `MemTotal=6,060,104 KiB` (passes the `4,194,304 KiB` minimum); 51.9 GiB free on the project filesystem.
-- All 13 dependencies in `config/package-lists/build-host.list` are installed; `scripts/dependency-check.sh` passed.
+- All 13 dependencies in `build/build-host.deps` are installed; `scripts/dependency-check.sh` passed.
 - `scripts/validate-prebuild.sh` passed. It resolved all 28 direct target packages to ARM64/`all` candidates and completed a clean APT simulation without removals or prohibited development toolchain packages. Shell syntax/modes, XML/SVG, GRUB splash references and image parity, staged manager/profile parity, and isolated `lb config` checks passed.
 - The 16:27 configuration inspection recorded XZ level 3, which is superseded by the later SquashFS compatibility fix below. It also confirmed Debian Trixie ARM64 ISO, UEFI GRUB (secure boot auto), systemd, `kernelx` live account and persistence option, staged Xfce/X11 and LightDM desktop integration, and staged KernelX branding for desktop/login/OS release/GRUB/Plymouth. Debian Installer is disabled.
 - Logs: `logs/system-resources-final-20261215-162733.log`, `logs/prebuild-final-20261215-162733.log`, `logs/apt-target-simulation-final-20261215-162733.log`.

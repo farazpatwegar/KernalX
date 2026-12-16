@@ -1,6 +1,6 @@
 # Dependencies
 
-Build-host packages are separate from target-system packages. `scripts/install-build-dependencies.sh` checks dpkg state and installs only missing host dependencies; it requires root/sudo and Debian mirror access when installation is needed. `config/package-lists/build-host.list` is a host reference list and is not part of the ISO target package lists.
+Build-host packages are separate from target-system packages. `scripts/install-build-dependencies.sh` checks dpkg state and installs only missing host dependencies; it requires root/sudo and Debian mirror access when installation is needed. `build/build-host.deps` is a host reference list and is not part of the ISO target package lists.
 
 The Phase 3 dependency log is `logs/phase3-install.log`. The live dependency check passes for the listed host tools. Debian 13 ARM64 package candidate checks are repeated in `scripts/validate-prebuild.sh` for all direct target packages.
 

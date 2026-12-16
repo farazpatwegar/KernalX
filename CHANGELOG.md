@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Replaced the top panel and Plank with one bottom taskbar (Whisker menu and Docklike).
+- Added six original wallpapers, KernelX app icons, `kernelx-wallpaper`, `kernelx-display` and `kernelx-setup`.
+- Fixed the GTK theme having no base widget styles.
+- Fixed the wallpaper config targeting `monitor0` instead of the real output name.
+- Added the missing SVG icon loader (`librsvg2-common`).
+- Fixed build-host tools (compiler, live-build and others) being installed into the ISO.
+- Added `build.sh` and `scripts/write-usb.sh`.
+
 ## 1.0.0 — pre-build configuration
 
 - Completed Debian 13 ARM64 build-host dependency setup and verification.

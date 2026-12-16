@@ -3,6 +3,6 @@ Type=Application
 Name=KernelX Developer Manager
 Comment=Install optional development environments when you need them
 Exec=xfce4-terminal --title=KernelX-Developer-Manager --command=kernelx-dev
-Icon=kernelx
+Icon=kernelx-dev
 Terminal=false
 Categories=System;Development;

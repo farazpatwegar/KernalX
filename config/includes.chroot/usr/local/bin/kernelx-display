@@ -1,0 +1,12 @@
+#!/bin/sh
+# kernelx-display 1 (normal) | 2 (HiDPI / Retina)
+set -eu
+case "${1:-}" in
+  1) cursor=24; wm=KernelX-Nord ;;
+  2) cursor=48; wm=KernelX-Nord ;;
+  *) echo 'Usage: kernelx-display 1|2' >&2; exit 2 ;;
+esac
+xfconf-query -c xsettings -p /Gdk/WindowScalingFactor -n -t int -s "$1"
+xfconf-query -c xsettings -p /Gtk/CursorThemeSize -n -t int -s "$cursor"
+xfconf-query -c xfwm4 -p /general/theme -s "$wm"
+xfce4-panel --restart >/dev/null 2>&1 &

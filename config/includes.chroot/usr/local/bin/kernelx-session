@@ -1,0 +1,10 @@
+#!/bin/sh
+# First-login setup: per-monitor wallpaper and HiDPI detection. Never overrides later choices.
+set -eu
+stamp="${XDG_CONFIG_HOME:-$HOME/.config}/kernelx/initialized"
+[ -e "$stamp" ] && exit 0
+sleep 2
+/usr/local/bin/kernelx-wallpaper peaks
+width="$(xrandr --query | awk '/\*/ {split($1, a, "x"); print a[1]; exit}')"
+if [ "${width:-0}" -ge 3000 ]; then /usr/local/bin/kernelx-display 2; fi
+touch "$stamp"
