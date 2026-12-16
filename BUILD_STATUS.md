@@ -1,6 +1,6 @@
 # Build status
 
-Updated: 2026-12-16 10:38 +05:30 (Firefox default and release-path fixes)
+Updated: 2026-12-16 11:40 +05:30 (stale VS Code build failure)
 
 ## Current release rebuild
 
@@ -8,15 +8,16 @@ Updated: 2026-12-16 10:38 +05:30 (Firefox default and release-path fixes)
 - Per the project's latest release selection, Firefox ESR is included as the default browser and Visual Studio Code remains excluded from the desktop package set. The Microsoft repository source and build staging path have been removed; the base image uses Debian repositories only. Optional terminal editors are available through `kernelx-dev install editors`.
 - Historical package metadata indicated about 908 MiB installed for VS Code and 281 MiB for Firefox ESR. Only VS Code is excluded now; the new target package closure and resulting ISO size have not yet been measured.
 - The previous validator result used the earlier package set. Rerun it against the current manifest; it now verifies Firefox is selected, VS Code is excluded, stale Microsoft repo files are absent, and uses isolated Debian Trixie/security indexes only.
+- A Debian build attempt at 11:39 stopped in `lb chroot_install-packages`: APT could not verify the stale Microsoft repository certificate, then live-build failed with `Unable to locate package code`. The current checkout contains Firefox ESR, no `code` package declaration, and no Microsoft archive source; the reported build therefore used stale or unsynchronized inputs. The validator now scans all package-list variants and staged archive source files for those leftovers.
 - `output/archive/` is now ignored by Git. Older ISO files are retained until a replacement has been built and verified, then only those prior ISO/checksum artifacts will be removed as requested.
 - Shell syntax passed for earlier source state. The latest lightweight manager safety and package-set edits still require current validation.
-- No fresh ISO build has started. The prior images do not contain the latest installer/login and preinstalled-software changes. Build-state directories and caches remain preserved.
+- No new ISO was produced. Keep the failed build's `chroot/`, `cache/`, and `.build/` state; synchronize the current project files to that Debian ARM64 host and rerun validation before resuming the build.
 
 ## Current blockers
 
-1. Rerun shell syntax and complete non-generating validation for the Debian-only lean package set.
-2. ISO generation requires an authenticated root session; the current shell's `sudo -n` check reports that a password is required.
-3. Boot, login/autologin, installer, Firefox ESR launch, optional developer tools, and checksum verification remain pending the new image.
+1. Synchronize the current source to the Debian ARM64 build host, run branding cleanup, and pass the non-generating validator.
+2. Resume the gated ISO build in an authenticated root session; do not clear retained caches or build state.
+3. Boot, login/autologin, installer, Firefox ESR launch, optional developer tools, and checksum verification remain pending a new image.
 
 ## Current state
 

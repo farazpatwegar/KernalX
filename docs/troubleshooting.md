@@ -8,6 +8,8 @@ Run `./scripts/validate-prebuild.sh` and inspect `logs/prebuild-validation.log` 
 
 The build script requires a Debian 13 ARM64 host, working Debian mirror access, 20 GiB free space, and `MemTotal` of at least 4,194,304 KiB (4 GiB visible to Linux). UTM's configured memory is not identical to guest `MemTotal`; verify `/proc/meminfo` after changing guest memory. It refuses to overwrite either the expected output path or a pre-existing intermediate image. Preserve any build work tree and logs when diagnosing errors.
 
+If a build reports both a TLS failure for `packages.microsoft.com` and `Unable to locate package code`, it is using stale VS Code package/repository configuration. VS Code is not part of the current base image. Synchronize the current project sources on the Debian build host, then run `scripts/apply-branding.sh` and `scripts/validate-prebuild.sh`; validation rejects stale `code` package entries and Microsoft repository sources. Do not disable TLS certificate checks or use `trusted=yes`. Keep the existing `chroot/`, `cache/`, and `.build/` state; do not run `lb clean` to fix this package-list mismatch.
+
 ## Live session
 
 The live account is `kernelx`; LightDM is configured for automatic session startup. If the greeter appears, select the Xfce session. NetworkManager is exposed through the panel network applet. Audio uses PipeWire with the Xfce volume plugin. If icons or wallpaper appear missing, check package installation and the staged paths in `config/includes.chroot/usr/share/`.

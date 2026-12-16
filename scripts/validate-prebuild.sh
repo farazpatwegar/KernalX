@@ -21,6 +21,9 @@ pass 'Required live-build configuration and package lists exist'
 for obsolete_repo_file in "$ROOT_DIR/config/archives/microsoft-code.list" "$ROOT_DIR/config/archives/microsoft-code.key"; do
   [[ ! -e "$obsolete_repo_file" ]] || fail "obsolete VS Code APT source/key is still staged: $obsolete_repo_file"
 done
+if [[ -d "$ROOT_DIR/config/archives" ]] && rg --hidden -n -i 'packages\.microsoft\.com/repos/code' "$ROOT_DIR/config/archives"; then
+  fail 'obsolete Microsoft VS Code APT source remains in config/archives'
+fi
 command -v mksquashfs >/dev/null 2>&1 || fail 'mksquashfs is required to validate the configured SquashFS compressor'
 rg -Fq -- "--chroot-squashfs-compression-level ''" "$ROOT_DIR/auto/config" || fail 'auto/config must explicitly clear stale generic compression level for XZ'
 squashfs_help="$(mksquashfs -help 2>&1)" || fail 'could not read installed mksquashfs options'
@@ -140,7 +143,7 @@ while IFS= read -r list; do
   done < <(awk 'NF && $1 !~ /^#/ {print $1}' "$list")
 done < <(find "$ROOT_DIR/config/package-lists" -maxdepth 1 -name '*.list' ! -name 'build-host.list' -print | sort)
 rg -Fxq 'firefox-esr' "$ROOT_DIR/config/package-lists/desktop.list" || fail 'Firefox ESR is not included as the default browser'
-if rg -ni '^code([[:space:]]|$)' "$ROOT_DIR/config/package-lists"/{base,desktop,developer,mobile}.list; then fail 'Visual Studio Code must remain outside the base image'; fi
+if rg -ni '^[[:space:]]*code([[:space:]]|$)' "$ROOT_DIR/config/package-lists"; then fail 'Visual Studio Code must remain outside the base image'; fi
 pass 'Firefox ESR is the default browser; Visual Studio Code remains optional'
 if rg -ni '^(android-sdk|android-studio|default-jdk|openjdk|nodejs|npm|php|composer|python3-(dev|pip)|build-essential|gcc|g\+\+|docker|rustc|cargo|golang|gradle|maven|react-native)([[:space:]]|$)' "$ROOT_DIR/config/package-lists"/{base,desktop,developer,mobile}.list; then fail 'optional developer dependencies found in automatic ISO lists'; fi
 pass 'Language SDKs and compiler toolchains remain outside automatic ISO packages'
