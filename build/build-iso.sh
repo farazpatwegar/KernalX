@@ -18,8 +18,25 @@ ram_kb="$(awk '/MemTotal:/ {print $2}' /proc/meminfo)"
 # MemTotal is reported in KiB; this is a 4 GiB Linux-visible threshold, not 4 decimal GB.
 (( ram_kb >= 4 * 1024 * 1024 )) || { echo 'At least 4 GiB of Linux-visible RAM (MemTotal) is required; increase the VM allocation and recheck /proc/meminfo before generation.' >&2; exit 1; }
 release="$ROOT_DIR/output/KernelX-OS-1.0.0-arm64.iso"
-[[ ! -e "$release" ]] || { echo "Refusing to overwrite existing artifact: $release" >&2; exit 1; }
+checksum="${release}.sha256"
 [[ ! -e "$ROOT_DIR/live-image-arm64.iso" ]] || { echo 'Refusing to overwrite a pre-existing live-image-arm64.iso in the project root.' >&2; exit 1; }
+if [[ -e "$release" || -e "$checksum" ]]; then
+  [[ -f "$release" && -f "$checksum" ]] || {
+    echo "An ISO/checksum pair is incomplete; refusing to archive or overwrite it: $release" >&2
+    exit 1
+  }
+  "$ROOT_DIR/build/verify-checksum.sh" "$release" "$checksum"
+  "$ROOT_DIR/build/validate-iso.sh" "$release"
+  "$ROOT_DIR/build/create-checksum.sh" "$release"
+  archive_root="$ROOT_DIR/output/archive"
+  archive_dir="$archive_root/$(date +%Y%m%d-%H%M%S)"
+  mkdir -p "$archive_root"
+  [[ ! -e "$archive_dir" ]] || { echo "Archive destination already exists: $archive_dir" >&2; exit 1; }
+  mkdir -- "$archive_dir"
+  mv -- "$release" "$checksum" "$archive_dir/"
+  "$ROOT_DIR/build/verify-checksum.sh" "$archive_dir/$(basename -- "$release")" "$archive_dir/$(basename -- "$checksum")"
+  echo "Archived verified previous release: $archive_dir"
+fi
 log_file="$ROOT_DIR/logs/build-$(date +%Y%m%d-%H%M%S).log"
 exec > >(tee -a "$log_file") 2>&1
 ./auto/config

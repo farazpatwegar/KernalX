@@ -15,7 +15,11 @@ pass "ripgrep available at $(command -v rg)"
 . /etc/os-release
 [[ "${VERSION_CODENAME:-}" == trixie ]] || fail 'host is not Debian 13 Trixie'
 pass "Host platform ${PRETTY_NAME}; $(dpkg --print-architecture)"
-[[ ! -e "$ROOT_DIR/output/KernelX-OS-1.0.0-arm64.iso" ]] && pass 'Expected ISO does not exist' || fail 'Refusing to treat existing ISO as unverified'
+if [[ -e "$ROOT_DIR/output/KernelX-OS-1.0.0-arm64.iso" ]]; then
+  pass 'Existing release ISO will be verified and archived by the explicit build wrapper'
+else
+  pass 'No existing release ISO'
+fi
 for file in auto/config config/kernelx.conf config/package-lists/base.list config/package-lists/desktop.list config/package-lists/developer.list config/package-lists/mobile.list; do [[ -s "$ROOT_DIR/$file" ]] || fail "missing $file"; done
 pass 'Required live-build configuration and package lists exist'
 for obsolete_repo_file in "$ROOT_DIR/config/archives/microsoft-code.list" "$ROOT_DIR/config/archives/microsoft-code.key"; do

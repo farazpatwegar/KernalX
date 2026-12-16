@@ -1,6 +1,6 @@
 # Build status
 
-Updated: 2026-12-16 11:40 +05:30 (stale VS Code build failure)
+Updated: 2026-12-16 (existing release guard follow-up)
 
 ## Current release rebuild
 
@@ -12,6 +12,8 @@ Updated: 2026-12-16 11:40 +05:30 (stale VS Code build failure)
 - `output/archive/` is now ignored by Git. Older ISO files are retained until a replacement has been built and verified, then only those prior ISO/checksum artifacts will be removed as requested.
 - Shell syntax passed for earlier source state. The latest lightweight manager safety and package-set edits still require current validation.
 - No new ISO was produced. Keep the failed build's `chroot/`, `cache/`, and `.build/` state; synchronize the current project files to that Debian ARM64 host and rerun validation before resuming the build.
+- A subsequent build attempt at 14:14 stopped during pre-build validation because an ISO already existed. The validator now permits that; the explicit build wrapper verifies and archives a complete existing ISO/checksum pair before rebuilding. It refuses incomplete or invalid pairs, and checks for a root-level intermediate ISO before archiving to avoid moving the release when the build cannot proceed.
+- The follow-up scripts pass Bash syntax and whitespace checks. A temporary ISO fixture verified legacy absolute-path checksums, portable basename sidecars, and checksum verification after relocation. The actual Debian ARM64 validator/build still needs to run on the target host.
 
 ## Current blockers
 
