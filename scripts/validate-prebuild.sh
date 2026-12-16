@@ -67,6 +67,7 @@ lightdm_live_config="$ROOT_DIR/config/includes.chroot/etc/lightdm/lightdm.conf.d
 rg -Fq '[Seat:*]' "$lightdm_live_config" || fail 'LightDM live seat is not configured'
 rg -Fq 'autologin-user=kernelx' "$lightdm_live_config" || fail 'live user autologin is not configured'
 rg -Fq 'autologin-user-timeout=0' "$lightdm_live_config" || fail 'live user autologin is not immediate'
+rg -Fq 'autologin-session=xfce' "$lightdm_live_config" || fail 'live user autologin session is not Xfce'
 rg -Fq 'user-session=xfce' "$lightdm_live_config" || fail 'LightDM live user session is not Xfce'
 rg -Fq 'WebBrowser=firefox' "$ROOT_DIR/config/includes.chroot/etc/skel/.config/xfce4/helpers.rc" || fail 'Firefox ESR is not configured as the default Xfce browser'
 greeter_config="$ROOT_DIR/config/includes.chroot/etc/lightdm/lightdm-gtk-greeter.conf"

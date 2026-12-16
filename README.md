@@ -1,31 +1,78 @@
-# KernelX OS
+# KernelX OS 1.0.0 — ARM64 release candidate
 
-KernelX OS 1.0.0 is a Debian 13 Trixie ARM64 desktop for UEFI systems and Apple Silicon virtual machines. It uses Xfce 4.20 on X11 with KernelX Nord branding and a guided disk installer. Firefox ESR is included as the default browser; Visual Studio Code and larger language toolchains remain optional to keep the base image lean.
+KernelX OS is a lightweight, developer-friendly Debian desktop for ARM64 UEFI computers and Apple Silicon virtual machines. It aims to provide a usable graphical desktop and browser while keeping language toolchains and heavyweight developer applications opt-in.
 
-The previously generated ISO is archived. The updated installer and login fixes have passed non-generating validation but still require a fresh build and boot test. See [BUILD_STATUS.md](BUILD_STATUS.md) for current build status and logs.
+> **Release status:** This source tree is a release candidate, not a verified stable release. The current ISO must be built and then tested on ARM64 hardware or UTM before release. In particular, graphical installation, installed-system boot, persistence, and runtime performance are not yet acceptance-tested. Do not install it on a disk containing valuable data.
 
-## Target profile
+## Purpose
 
-- Debian 13 Trixie, ARM64, UEFI GRUB
-- Live session account `kernelx` (password `live` if prompted); LightDM Xfce autologin
-- Graphical Debian Installer live mode for guided disk installation and user account creation
-- Xfce, Thunar/GVfs, NetworkManager, PipeWire
-- Firefox ESR browser; heavyweight editors remain optional
-- Nord Dark styling, Papirus icons, JetBrains Mono, Plank
-- SquashFS with XZ compression and mksquashfs-supported default settings
-- Optional editors via `kernelx-dev install editors`; optional language and build environments via `kernelx-dev`
-- Debian remains the package base; KernelX branding is applied to the boot menu, live desktop, login screen, splash screen, and system identity
+- Provide a familiar, usable live desktop on Debian 13 Trixie ARM64.
+- Keep the base image curated and avoid preinstalling SDKs, compilers, and large editors.
+- Offer optional developer environments through the `kernelx-dev` command.
+- Make the image build reproducible from checked-in Debian Live Build configuration.
+
+## Features
+
+- Xfce desktop on X11 with LightDM, Thunar, a terminal, power management, and notifications.
+- Firefox ESR configured as the default browser.
+- NetworkManager for networking and PipeWire for audio.
+- KernelX visual identity across the desktop, login, boot menu, and splash configuration.
+- Debian Live ARM64 UEFI boot configuration and a `kernelx` live account. LightDM is configured to start the Xfce live desktop automatically without a login prompt.
+- Debian Installer live mode is enabled in the build configuration; the ARM64 install flow still needs hands-on verification.
+- Lightweight `kernelx-dev` CLI with opt-in profiles for languages, frameworks, and selected tools.
+- XZ-compressed SquashFS root filesystem using the installed tool's supported defaults.
+
+The base image uses Debian repositories. Developer profiles check Debian package availability and show the proposed APT changes before installation. Read [Optional development environments](docs/optional-environments.md) for the profile list and limitations.
+
+## Try the live system
+
+Boot the ARM64 UEFI image and select the normal live entry. The live desktop should start automatically; no username or password should be needed. If a login prompt appears, the image may not include the current configuration. After installation, sign in with the username and password created in the installer. Live-session changes are temporary unless persistence is separately configured.
+
+Networking is managed from the desktop panel. Firefox ESR is available from the application menu. To install to disk, select the KernelX graphical installer entry only on a disposable or backed-up target and carefully review its partitioning choices. The install flow has not yet been validated for this release candidate.
+
+## Build from source
+
+Build only on a Debian 13 Trixie ARM64 host (physical or virtual), with working Debian mirror access, at least 4 GiB of Linux-visible RAM, and at least 20 GiB free disk space. macOS and x86_64 are not supported build hosts for this configuration.
+
+```sh
+sudo ./scripts/install-build-dependencies.sh
+./scripts/dependency-check.sh
+./scripts/validate-prebuild.sh
+sudo ./build/build-iso.sh --generate
+```
+
+The dependency installer may install missing Debian build packages. The validator is non-generating; the final command explicitly runs the ISO build and requires root. It writes the ISO to `output/KernelX-OS-1.0.0-arm64.iso` and a SHA-256 sidecar beside it. Read [Build and release guide](docs/build-instructions.md) before generating, especially if an older image or unfinished live-build state exists.
+
+Verify the image before sharing:
+
+```sh
+./build/verify-checksum.sh \
+  output/KernelX-OS-1.0.0-arm64.iso \
+  output/KernelX-OS-1.0.0-arm64.iso.sha256
+./build/validate-iso.sh output/KernelX-OS-1.0.0-arm64.iso
+```
+
+These checks do not replace boot, installation, or runtime acceptance tests.
+
+## Documentation
+
+- [Build and release guide](docs/build-instructions.md) — prerequisites, safe build sequence, artifact checks, and release gates.
+- [Installation and first use](docs/installation-guide.md) — live session, installer status, and first-boot notes.
+- [Developer tools](docs/developer-guide.md) and [Developer Manager reference](docs/developer-manager.md).
+- [Optional environments](docs/optional-environments.md) — packages installed by each profile.
+- [Troubleshooting](docs/troubleshooting.md).
+- [Minimal OS design](docs/minimal-os-design.md) and [architecture](docs/architecture.md).
+- [Release checklist](docs/release-checklist.md), [release notes](docs/release-notes.md), and [current build status](BUILD_STATUS.md).
 
 ## Project layout
 
-- `auto/config`, `config/` — reproducible live-build inputs
-- `config/package-lists/build-host.list` — build-host dependencies, excluded from target package lists
-- `config/dev-profiles/`, `scripts/dev/` — optional environments and manager source
-- `branding/` — original KernelX logo and wallpaper assets
-- `scripts/` — staging, validation, dependency and resource helpers
-- `build/` — gated ISO build and verification/checksum entry points
-- `docs/` — design, use, troubleshooting, validation and release records
-- `logs/` — preserved audit and operation logs
-- `output/` — reserved for release artifacts
+- `auto/config`, `config/` — Debian Live Build configuration and target filesystem inputs.
+- `config/dev-profiles/`, `scripts/dev/` — opt-in developer profiles and manager implementation.
+- `branding/` — KernelX artwork.
+- `scripts/`, `build/` — staging, validation, build, and artifact verification tools.
+- `docs/` — user, developer, build, and release documentation.
+- `logs/`, `output/` — local build evidence and generated artifacts; not source inputs.
 
-See [BUILD_STATUS.md](BUILD_STATUS.md), [TODO.md](TODO.md), and [the release checklist](docs/release-checklist.md). Run `./scripts/validate-prebuild.sh` for non-generating checks. After explicit approval, ISO generation uses `sudo ./build/build-iso.sh --generate`.
+## License and contributions
+
+See [LICENSE](LICENSE) for the project license. Before reporting a build issue, include the Debian release and architecture, the command used, the relevant build-log excerpt, and whether the pre-build validator passed. Remove personal data and credentials from logs before sharing.

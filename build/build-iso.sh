@@ -19,6 +19,7 @@ ram_kb="$(awk '/MemTotal:/ {print $2}' /proc/meminfo)"
 (( ram_kb >= 4 * 1024 * 1024 )) || { echo 'At least 4 GiB of Linux-visible RAM (MemTotal) is required; increase the VM allocation and recheck /proc/meminfo before generation.' >&2; exit 1; }
 release="$ROOT_DIR/output/KernelX-OS-1.0.0-arm64.iso"
 checksum="${release}.sha256"
+mkdir -p "$ROOT_DIR/output"
 [[ ! -e "$ROOT_DIR/live-image-arm64.iso" ]] || { echo 'Refusing to overwrite a pre-existing live-image-arm64.iso in the project root.' >&2; exit 1; }
 if [[ -e "$release" || -e "$checksum" ]]; then
   [[ -f "$release" && -f "$checksum" ]] || {

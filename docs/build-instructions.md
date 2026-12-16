@@ -1,47 +1,82 @@
-# Build instructions
+# Build and release guide
 
-The project targets a Debian 13 Trixie ARM64 build host. `config/package-lists/build-host.list` records host-only tools. `scripts/dependency-check.sh` verifies them. `build/prepare-build.sh` stages the developer manager and performs non-generating preparation.
+This guide covers building the KernelX OS ARM64 release candidate from a clean source checkout, validating the resulting image, and deciding whether it is ready to publish. A successful build alone does **not** make a release: ARM64 boot, installer, and installed-system acceptance tests are still required.
 
-Run non-generating validation with:
+## 1. Build host
+
+Use Debian 13 Trixie on ARM64, either on hardware or in a Linux virtual machine. The build scripts require:
+
+- ARM64 (`arm64`) architecture and Debian 13 (`trixie`).
+- Working DNS and access to Debian package mirrors.
+- At least 4 GiB of Linux-visible RAM (`MemTotal >= 4,194,304 KiB`).
+- At least 20 GiB free on the filesystem containing the checkout.
+- An administrator account with `sudo`.
+
+The current checkout is not a supported build host on macOS or x86_64. In a VM, check the guest's `/proc/meminfo`; the VM's configured memory is not necessarily the memory visible to Linux.
+
+## 2. Prepare and validate
+
+From the project root:
 
 ```sh
+sudo ./scripts/install-build-dependencies.sh
+./scripts/dependency-check.sh
 ./scripts/validate-prebuild.sh
 ```
 
-The validator checks configuration, ARM64 package candidates, isolated Debian APT indexes, dependency simulation, shell syntax and modes, desktop XML/SVG, dependency tools, staged developer-manager parity, and UEFI/SquashFS settings resolved by `lb config` in a temporary directory. Firefox ESR is installed from Debian; no third-party package repository or heavyweight editor is included. APT simulations use temporary indexes and do not change host package state. The validator checks the installed `mksquashfs` XZ option list and rejects the unsupported generic compression-level option. It does not invoke `lb build`. Set `KERNELX_VALIDATION_LOG` and `KERNELX_APT_SIMULATION_LOG` to save new logs without replacing the default historical paths.
+The dependency installer installs only missing host packages from Debian repositories. It can update APT indexes and install packages, so review its output. It does not install those packages into the target image.
 
-## SquashFS compression compatibility and recovery
+The pre-build validator checks the host and architecture, target package candidates and APT simulation, build configuration, shell syntax and modes, desktop/branding inputs, staged developer manager, and generated UEFI/SquashFS settings. It does not call `lb build` or generate an ISO. Validation logs are written under `logs/`; set `KERNELX_VALIDATION_LOG` and `KERNELX_APT_SIMULATION_LOG` to choose alternate paths.
 
-The root filesystem uses XZ compression. Do not set a nonempty `--chroot-squashfs-compression-level` for XZ: Debian live-build passes a nonempty value to mksquashfs as `-Xcompression-level`, but Debian 13's `squashfs-tools` 4.6.1 does not implement that option for XZ. KernelX passes the level option with an empty value to clear any stale generated setting; live-build then passes no level flag to mksquashfs. Its XZ-specific options are `-Xdict-size` and `-Xbcj`; KernelX leaves XZ options at the tool-supported defaults. The pre-build validator checks both the installed XZ options and the generated live-build config.
+The build wrapper repeats staging and validation before generating. Running `build/prepare-build.sh` is optional preparation only; it does not produce an ISO.
 
-The failed attempt on 2026-12-15 stopped at `lb binary_rootfs` before creating `binary/live/filesystem.squashfs`. It left an installed chroot and cached packages. Keep `chroot/`, `binary/`, `cache/`, and `.build/`; do not clean or remove them automatically. After explicit build approval, use the gated `sudo ./build/build-iso.sh --generate` entry point. It reruns `auto/config` from the corrected source configuration before invoking live-build, which should let live-build reuse valid completed stages and caches. If it cannot resume, stop and review the error; any `lb clean`, state-directory removal, or cache purge requires a separate approval because it discards the prepared chroot/cache and may require lengthy reinstallation/downloads.
+## 3. Generate the ISO
 
-The gated command is `sudo ./build/build-iso.sh --generate`. It requires at least 20 GiB free disk, a Debian 13 ARM64 host, working Debian mirrors, and `MemTotal >= 4 * 1024 * 1024` KiB. The current guest passed resource checks with 45.3 GiB free disk and 5.8 GiB RAM at 09:47. If the release ISO already exists, the script requires its checksum sidecar, verifies the checksum and UEFI metadata, then archives the pair under `output/archive/` before rebuilding. A pre-existing root-level `live-image-arm64.iso` stops the build before the release is archived. The script writes a build log.
-
-After a real image exists, use `build/validate-iso.sh output/KernelX-OS-1.0.0-arm64.iso` and test boot in UTM/hardware. `build/create-checksum.sh` prepares a SHA-256 sidecar; `build/verify-checksum.sh` checks a supplied checksum. Neither checksum generation nor image verification is run against a nonexistent ISO.
-
-### Resume after the 2026-12-15 `binary_rootfs` missing-source failure
-
-The failure is caused by a stale `.build/binary_chroot` completion marker: the installer stage restores `chroot/` to its non-nested layout, then the marker makes live-build skip recreating `chroot/chroot`, which `binary_rootfs` requires when `LB_BUILD_WITH_CHROOT=true`. The gated build script now checks for this exact marker/output mismatch after running `auto/config`. If found, it moves the marker to a unique `.stale-*` name (preserving it for inspection) before running `lb build`, so live-build recreates the nested source in stage order.
+Review the source changes, available disk space, current build state, and any existing release artifact. Then run the explicit generation command from the project root:
 
 ```sh
 sudo ./build/build-iso.sh --generate
 ```
 
-This command generates the ISO and changes active stage state, so it still requires explicit approval. In the stale-marker case, the script preserves the old marker under a unique `.stale-*` name and does not remove `chroot/` or `cache/`; if the retried stage reports another problem, stop before broader cleanup.
+This runs live-build and can take significant time and disk space. The wrapper writes a timestamped log under `logs/`, preserves stale stage markers rather than deleting them, and keeps build caches and working directories. Do not run `lb clean` or remove `chroot/`, `binary/`, `cache/`, or `.build/` as a routine recovery step; diagnose the log first.
 
-### Resume after a root filesystem with no kernel
+Expected output:
 
-A prior attempt recorded in `logs/build-20261215-171456.log` failed in `binary_linux-image` with `cp: cannot stat 'chroot/boot/vmlinuz-*'`. The log and current state showed that stale chroot/package completion markers had skipped kernel installation, allowing an incomplete root filesystem to be packed. The guarded build script checks the configured Linux-package and kernel-stage state after refreshing `auto/config`. If the marker exists but no kernel exists in either supported chroot boot path, it moves active chroot, installer, and binary stage markers and any binary rootfs cache to unique `.stale-incomplete-kernel-*` names. The files remain available for inspection, and live-build can rerun the incomplete stages. Existing chroot, binary, and cache directories are not deleted. Resume only through the guarded build entry point; do not run `lb clean` or remove preserved state.
+```text
+output/KernelX-OS-1.0.0-arm64.iso
+output/KernelX-OS-1.0.0-arm64.iso.sha256
+```
 
-Shell syntax and the complete non-generating validator passed at 17:46 +05:30. Timestamped evidence is listed in `BUILD_STATUS.md`. The build wrapper attempt exited at sudo before the script ran because interactive authentication is unavailable; see `logs/build-launch-auth-20261215-174911.log`. Resume in an authenticated terminal with `sudo ./build/build-iso.sh --generate`.
+The `output/` directory is created as needed. If an ISO and checksum already exist, the wrapper checks that they form a valid pair, verifies the checksum and EFI boot metadata, and archives them under `output/archive/` before rebuilding. An incomplete pair, failed verification, or a root-level `live-image-arm64.iso` collision stops the process. Do not manually delete an existing artifact to bypass these safeguards.
 
-### Resume when live-build skips ISO creation
+## 4. Verify build artifacts
 
-If the wrapper reports that live-build completed but `live-image-arm64.iso` is missing, inspect the log for `Skipping binary_iso, already done`. The wrapper moves a completed root-level ISO into `output/`, while live-build retains `.build/binary_iso`; a retry can therefore trust a stale marker and skip recreating the file. The guarded build script now archives that marker when it exists but the expected root-level ISO does not, preserving it for review and allowing `binary_iso` to run again over the retained `binary/` tree. Keep the archived prior ISO and checksum under `output/archive/`; do not clean the build tree.
-
-After shell syntax and non-generating validation pass, retry from the project root in a sudo-authenticated terminal:
+Run both checks after the build:
 
 ```sh
-sudo ./build/build-iso.sh --generate
+./build/verify-checksum.sh \
+  output/KernelX-OS-1.0.0-arm64.iso \
+  output/KernelX-OS-1.0.0-arm64.iso.sha256
+./build/validate-iso.sh output/KernelX-OS-1.0.0-arm64.iso
 ```
+
+The checksum check confirms the ISO matches its sidecar. The ISO validator inspects system-area/El Torito metadata for EFI boot information. Neither proves successful ARM64 firmware boot, a working desktop, or a functioning installer.
+
+## 5. Release acceptance
+
+Before calling an image a release, complete [the release checklist](release-checklist.md), including:
+
+1. Boot normal and fail-safe live entries on ARM64 UEFI hardware or UTM on Apple Silicon.
+2. Confirm live login, desktop, Firefox ESR, networking, audio, file manager, power integration, branding, and `kernelx-dev`.
+3. Test the installer on a disposable virtual disk; confirm account creation, partition selection, installation, first boot, and branding. Never use a disk with valuable data for installer testing.
+4. Test persistence only with disposable media configured for Debian Live persistence; the boot option alone does not provide persistent storage.
+5. Record the ISO size, checksum, machine/VM configuration, boot results, installer results, and measured idle resource use in the release evidence.
+6. Update `docs/release-notes.md` and `BUILD_STATUS.md` with tested results and known limitations. Do not mark untested behavior as verified.
+
+Only publish the ISO and its checksum after these gates pass. Keep the matching checksum file beside the ISO when distributing it.
+
+## Recovery and failure handling
+
+Read [Troubleshooting](troubleshooting.md) and the timestamped build log first. The wrapper contains narrow recovery for known stale live-build markers; it does not guarantee every interrupted build can resume. Preserve caches, working directories, markers, and prior artifacts until the failure is understood. If the wrapper stops because the old release cannot be verified, investigate the image/checksum pair rather than bypassing verification.
+
+The XZ SquashFS configuration intentionally leaves the generic compression-level setting empty. Debian 13's mksquashfs does not support passing its generic compression-level option for XZ; do not add one without checking the installed tool's supported XZ options.

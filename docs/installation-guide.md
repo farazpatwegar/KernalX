@@ -1,16 +1,18 @@
 # Installation and first use
 
+> **Release-candidate warning:** The ARM64 installer is enabled in the build configuration, but its complete flow has not yet been acceptance-tested. Use a disposable VM or a backed-up test device, not a disk containing valuable data.
+
 ## Live session
 
-The prepared release targets ARM64 UEFI systems, including Apple Silicon virtual machines. In GRUB, choose **Live system (arm64)** for the desktop. The live account is `kernelx` with the Debian Live default password `live` if a prompt appears; LightDM is configured to log this account in automatically. The fail-safe entry now uses the same account.
+The configured image targets ARM64 UEFI systems, including Apple Silicon virtual machines. In GRUB, choose **Live system (arm64)** for the desktop. LightDM is configured to start the `kernelx` Xfce live desktop automatically, so no username or password should be needed. If a login prompt appears, the image may not include the current configuration. The fail-safe entry is configured to use the same live account.
 
-To install KernelX OS to a disk, choose **KernelX OS graphical installer** (or **Install KernelX OS**) in GRUB. Follow the installer prompts to select language, region, keyboard, disk layout, and create your own account and password. Review the selected target disk carefully before confirming partitioning; installation writes to that disk. The installer copies the live system to the target. The ARM64 installer has been enabled in the build configuration; its complete install flow still needs a UTM or hardware acceptance test before release.
+To install KernelX OS to a disk, choose the KernelX graphical installer entry in GRUB. If the installer starts, follow its prompts to select language, region, keyboard, disk layout, and create your own account and password. Use those installer-created credentials on the installed system; the live account is not the installed account. Review the selected target disk carefully before confirming partitioning; installation writes to that disk. The installer is configured, but successful installation and first boot are not yet verified for this release candidate.
 
 Networking uses NetworkManager; connect through the panel applet. Audio uses PipeWire and the Xfce PulseAudio-compatible panel plugin. Thunar provides file management. Plank starts for each new live user through the Xfce skeleton configuration. Power management follows Xfce defaults.
 
 Firefox ESR is the default web browser and is available from the desktop application menu.
 
-Persistence is readiness-configured. A separate writable persistence volume must contain the Debian Live persistence label and a suitable `persistence.conf`; without it, live changes are temporary. Exact UTM device setup remains to be tested against a booted image.
+Persistence support is enabled in the boot configuration, but this does not create persistent storage by itself. A separate writable persistence volume with the Debian Live persistence label and a suitable `persistence.conf` is required. Changes in a normal live session are temporary without it. Exact UTM device setup remains to be tested against a booted image.
 
 ## Optional development tools
 
