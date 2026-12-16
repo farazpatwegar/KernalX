@@ -1,0 +1,10 @@
+KernelX build failure/recovery record — 2026-12-15 17:47:15 IST
+Source: logs/build-20261215-171456.log
+Failure: lb binary_linux-image; cp: cannot stat 'chroot/boot/vmlinuz-*'.
+Evidence: project-root chroot exists, chroot/boot contains no kernel; old chroot_linux-image, chroot_install-packages.install, and chroot_install-packages.live markers exist; binary/live/filesystem.squashfs was produced (61,607,936 bytes, about 8,007 entries) without a kernel. Previous binary_rootfs stage marker existed as well.
+Root cause: live-build trusted stale completion markers and skipped chroot package/kernel stages, then made a rootfs from the incomplete target chroot. The subsequent kernel-copy stage correctly failed because /boot had no vmlinuz.
+Fix: build/build-iso.sh now archives active chroot/installer/binary completion markers and cache/binary_rootfs when configured Linux packages are enabled, the kernel marker exists, and neither supported chroot boot path has vmlinuz. Archives are unique and retained; no files are deleted.
+Syntax check: PASS.
+Non-generating pre-build validator: PASS, /home/debian/KernelX/logs/prebuild-kernel-missing-20261215-174715.log
+APT simulation: PASS, /home/debian/KernelX/logs/apt-simulation-kernel-missing-20261215-174715.log
+ISO retry: pending; no build has run since validation.

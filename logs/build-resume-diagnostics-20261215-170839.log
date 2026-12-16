@@ -1,0 +1,132 @@
+Read-only diagnosis of latest build failure: 2026-12-15T17:08:39+05:30
+Latest build log: logs/build-20261215-170340.log
+Working directory from build script: cd "$ROOT_DIR"
+
+Relevant build log stage sequence:
+140:[2026-12-15 17:03:51] lb installer 
+142:[2026-12-15 17:03:51] lb installer_chroot 
+143:P: Begin copying chroot for the installer...
+174:[2026-12-15 17:03:54] lb installer_debian-installer 
+175:P: No installer wanted, skipping...
+176:[2026-12-15 17:03:54] lb installer_preseed 
+228:[2026-12-15 17:03:57] lb binary_chroot 
+230:W: Skipping binary_chroot, already done
+258:[2026-12-15 17:03:58] lb binary_rootfs 
+279:P: Preparing squashfs image...
+281:Cannot stat source directory "chroot" because No such file or directory
+
+Working directory config:
+50:LB_BUILD_WITH_CHROOT="true"
+
+Required rootfs paths now:
+directory chroot
+absent chroot/chroot
+absent chroot/chroot/chroot
+absent binary/chroot
+
+Stage marker times:
+2026-12-15 17:03:40.791276962 +0530 .build/config
+2026-12-15 16:45:30.006392243 +0530 .build/binary_chroot
+absent .build/installer_chroot
+absent .build/binary_rootfs
+
+Installed live-build stage behavior:
+Check_stagefile ()
+{
+	local FILE
+	local NAME
+	FILE=".build/${1:-$(Stagefile_name)}"
+	NAME="$(basename ${FILE})"
+
+	# Checking stage file
+	if [ -f "${FILE}" ]; then
+		if [ "${_FORCE}" != "true" ]; then
+			# Skip execution
+			Echo_warning "Skipping %s, already done" "${NAME}"
+			exit 0
+		else
+			# Force execution
+			Echo_message "Forcing %s" "${NAME}"
+			rm -f "${FILE}"
+		fi
+	fi
+}
+
+then
+	umount chroot/sys
+fi
+
+if [ "${LB_BUILD_WITH_CHROOT}" = "false" ]
+then
+	Create_stagefile
+	exit 0
+fi
+
+if [ "${LB_CACHE}" = "true" ] && Find_files cache/binary_rootfs/filesystem*
+then
+	Create_stagefile
+	exit 0
+fi
+
+Echo_message "This may take a while."
+
+# Removing old chroot
+rm -rf chroot/chroot
+rm -rf chroot.tmp
+
+# Copying new chroot
+if [ -d cache/bootstrap ] && [ "${LB_CHROOT_FILESYSTEM}" != "none" ]
+then
+	mv chroot chroot.tmp
+	cp -a cache/bootstrap chroot
+	touch chroot/chroot.cache
+else
+	cp -a chroot chroot.tmp
+fi
+
+mv chroot.tmp chroot/chroot
+
+# Handling chroot excludes
+lb installer_preseed "${@}"
+
+if [ "${LB_BUILD_WITH_CHROOT}" = "true" ]; then
+	# Deconfiguring chroot
+	lb chroot_prep remove all mode-archives-chroot "${@}"
+
+	# Revert lb installer_chroot
+	mv chroot/chroot chroot.tmp
+	rm -rf chroot
+	mv chroot.tmp chroot
+	Remove_stagefile installer_chroot
+fi
+
+Echo_message "Installer stage completed"
+		case "${LB_BUILD_WITH_CHROOT}" in
+			true)
+				if [ -e config/rootfs/excludes ]
+				then
+					cp -a config/rootfs/excludes chroot/excludes
+
+					MKSQUASHFS_OPTIONS="-wildcards -ef /excludes ${MKSQUASHFS_OPTIONS}"
+				fi
+
+				# Create image
+				Chroot chroot "nice -n 17 mksquashfs chroot filesystem.squashfs ${MKSQUASHFS_OPTIONS}"
+
+				rm -f chroot/excludes
+
+				# Move image
+				mv chroot/filesystem.squashfs binary/${INITFS}
+
+Build state sizes (no mutations):
+378M	chroot
+8.0K	binary
+1.2G	cache
+4.0K	.build
+
+Root cause: stale .build/binary_chroot marker survives prior failure; installer stage reverts nested chroot before binary stage; marker then skips required nested-copy stage.
+Non-generating validation: PASS (logs/prebuild-validation-resume-20261215-170839.log)
+APT target simulation: PASS (logs/apt-target-simulation-resume-20261215-170839.log)
+No build command, cleanup, deletion, or overwrite was performed.
+
+Recovery recommendation: after explicit approval, move the stale marker to .build/binary_chroot.stale-20261215-170340 (preserving it), then invoke sudo ./build/build-iso.sh --generate. This command was not executed.

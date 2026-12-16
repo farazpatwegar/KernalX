@@ -1,0 +1,5 @@
+2026-12-15T17:49:11+05:30
+uid=1000(debian) gid=1000(debian) groups=1000(debian),24(cdrom),25(floppy),27(sudo),29(audio),30(dip),44(video),46(plugdev),100(users),101(netdev)
+
+Command: sudo ./build/build-iso.sh --generate
+Result: sudo exited 1 before script execution: terminal and password required. No ISO build started.

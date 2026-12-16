@@ -21,6 +21,45 @@ log_file="$ROOT_DIR/logs/build-$(date +%Y%m%d-%H%M%S).log"
 exec > >(tee -a "$log_file") 2>&1
 cd "$ROOT_DIR"
 ./auto/config
+# A resumed build can also have completed chroot markers but no installed
+# kernel. In that case the old rootfs was incomplete; archive chroot, installer,
+# and binary stage markers so live-build reinstalls the target and rebuilds it.
+. "$ROOT_DIR/config/binary"
+. "$ROOT_DIR/config/chroot"
+if [[ "${LB_BUILD_WITH_CHROOT:-false}" == true && "${LB_LINUX_PACKAGES:-none}" != none && -f "$ROOT_DIR/.build/chroot_linux-image" ]]; then
+  kernel_found=false
+  for kernel in "$ROOT_DIR"/chroot/boot/vmlinuz-* "$ROOT_DIR"/chroot/chroot/boot/vmlinuz-*; do
+    if [[ -e "$kernel" ]]; then kernel_found=true; break; fi
+  done
+  if [[ "$kernel_found" == false ]]; then
+    stale_suffix="stale-incomplete-kernel-$(date +%Y%m%d-%H%M%S)-$$"
+    for stage_marker in "$ROOT_DIR"/.build/chroot_* "$ROOT_DIR"/.build/installer_* "$ROOT_DIR"/.build/binary_*; do
+      [[ -f "$stage_marker" ]] || continue
+      [[ "$stage_marker" != *.stale-* ]] || continue
+      stale_stage_marker="${stage_marker}.${stale_suffix}"
+      [[ ! -e "$stale_stage_marker" ]] || { echo "Refusing to overwrite stale stage archive: $stale_stage_marker" >&2; exit 1; }
+      mv -- "$stage_marker" "$stale_stage_marker"
+      echo "Archived incomplete build stage marker: $stale_stage_marker"
+    done
+    if [[ -d "$ROOT_DIR/cache/binary_rootfs" ]]; then
+      stale_rootfs_cache="$ROOT_DIR/cache/binary_rootfs.${stale_suffix}"
+      [[ ! -e "$stale_rootfs_cache" ]] || { echo "Refusing to overwrite stale rootfs cache archive: $stale_rootfs_cache" >&2; exit 1; }
+      mv -- "$ROOT_DIR/cache/binary_rootfs" "$stale_rootfs_cache"
+      echo "Archived rootfs cache without a kernel: $stale_rootfs_cache"
+    fi
+  fi
+fi
+# A failed build can leave the binary_chroot stage marker without its nested
+# chroot output. The installer stage restores the flat layout before binary
+# stages, so preserve the stale marker and let live-build recreate that copy.
+binary_chroot_marker="$ROOT_DIR/.build/binary_chroot"
+nested_chroot="$ROOT_DIR/chroot/chroot"
+if [[ -f "$binary_chroot_marker" && ! -d "$nested_chroot" ]]; then
+  stale_marker="$binary_chroot_marker.stale-$(date +%Y%m%d-%H%M%S)-$$"
+  [[ ! -e "$stale_marker" ]] || { echo "Refusing to overwrite stale marker archive: $stale_marker" >&2; exit 1; }
+  mv -- "$binary_chroot_marker" "$stale_marker"
+  echo "Archived stale binary_chroot stage marker: $stale_marker"
+fi
 lb build
 artifact="$ROOT_DIR/live-image-arm64.iso"
 [[ -f "$artifact" ]] || { echo "live-build completed but expected output missing: $artifact" >&2; exit 1; }

@@ -55,3 +55,19 @@ The earlier note that the guest was below the RAM minimum is historical and supe
 - [ ] Retry the gated ISO build only after approval. If retained state cannot resume, stop and request approval before cleaning it.
 
 - [x] Final shell syntax and complete non-generating pre-build validation passed with existing build state retained. Final timestamped evidence is listed in `BUILD_STATUS.md`.
+
+## Latest build resume failure — 2026-12-15 17:08 +05:30
+
+- [x] Root cause: `.build/binary_chroot` from the earlier attempt persists, while the installer stage restores the layout and removes `chroot/chroot`; the marker then causes live-build to skip recreating the nested SquashFS source.
+- [x] Confirmed current working directory is the project root, top-level chroot exists, nested source does not, and caches/build state were preserved. Non-generating validation passes.
+- [x] Added a gated-build preflight that archives the stale marker only when the nested source is missing, allowing live-build to recreate it.
+- [ ] Run `sudo ./build/build-iso.sh --generate` in a sudo-enabled shell; the current environment could not authenticate sudo. No build or state mutation occurred here.
+- [x] Added a build-script guard to archive only a stale `binary_chroot` marker when its required nested chroot is absent; shell syntax and non-generating validation pass.
+- [ ] Run `sudo ./build/build-iso.sh --generate` in a shell with working sudo authentication to verify the full image build. The attempted command here stopped at sudo before changing state.
+
+## Build continuation — missing kernel recovery
+
+- [x] Diagnose the 2026-12-15 17:16 failure: stale chroot and package stage markers skipped kernel installation, leaving `/boot` empty after an incomplete rootfs was packed.
+- [x] Add a preservation-only recovery guard to `build/build-iso.sh`; it archives stale active stage markers and any rootfs cache when the kernel stage is marked complete but no configured kernel exists.
+- [x] Shell syntax and complete non-generating pre-build validation pass. Timestamped logs are listed in `BUILD_STATUS.md`.
+- [ ] Retry the guarded ISO build from a sudo-authenticated terminal; the attempt from this session stopped at sudo before script execution (`logs/build-launch-auth-20261215-174911.log`). Inspect the kernel/rootfs stages, then verify the ISO and checksum. No `lb clean` or stale-state deletion.

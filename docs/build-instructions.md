@@ -19,3 +19,19 @@ The failed attempt on 2026-12-15 stopped at `lb binary_rootfs` before creating `
 **ISO generation requires separate explicit approval.** After approval, the exact command is `sudo ./build/build-iso.sh --generate`. It requires at least 20 GiB free disk, a Debian 13 ARM64 host, and working Debian mirrors. The script enforces `MemTotal >= 4 * 1024 * 1024` KiB (4 GiB of Linux-visible RAM, not 4 decimal GB). The current guest exposes 4,007,372 KiB (3.82 GiB), so a nominal 4096 MiB UTM setting does not pass. Based on the observed 182.6 MiB gap, 4352 MiB is the smallest sensible UTM setting to try; recheck `/proc/meminfo` after restart. The Mac host has 8 GB physical memory, so use that setting only if macOS has headroom and close memory-heavy applications. Do not allocate 6 GiB by default. This threshold is a conservative project guard; no actual build benchmark has established that it is necessary or sufficient. Expected result: `output/KernelX-OS-1.0.0-arm64.iso`. The script refuses to overwrite an existing image and writes a build log. Do not invoke the generation command until approved.
 
 After a real image exists, use `build/validate-iso.sh output/KernelX-OS-1.0.0-arm64.iso` and test boot in UTM/hardware. `build/create-checksum.sh` prepares a SHA-256 sidecar; `build/verify-checksum.sh` checks a supplied checksum. Neither checksum generation nor image verification is run against a nonexistent ISO.
+
+### Resume after the 2026-12-15 `binary_rootfs` missing-source failure
+
+The failure is caused by a stale `.build/binary_chroot` completion marker: the installer stage restores `chroot/` to its non-nested layout, then the marker makes live-build skip recreating `chroot/chroot`, which `binary_rootfs` requires when `LB_BUILD_WITH_CHROOT=true`. The gated build script now checks for this exact marker/output mismatch after running `auto/config`. If found, it moves the marker to a unique `.stale-*` name (preserving it for inspection) before running `lb build`, so live-build recreates the nested source in stage order.
+
+```sh
+sudo ./build/build-iso.sh --generate
+```
+
+This command generates the ISO and changes active stage state, so it still requires explicit approval. In the stale-marker case, the script preserves the old marker under a unique `.stale-*` name and does not remove `chroot/` or `cache/`; if the retried stage reports another problem, stop before broader cleanup.
+
+### Resume after a root filesystem with no kernel
+
+A prior attempt recorded in `logs/build-20261215-171456.log` failed in `binary_linux-image` with `cp: cannot stat 'chroot/boot/vmlinuz-*'`. The log and current state showed that stale chroot/package completion markers had skipped kernel installation, allowing an incomplete root filesystem to be packed. The guarded build script checks the configured Linux-package and kernel-stage state after refreshing `auto/config`. If the marker exists but no kernel exists in either supported chroot boot path, it moves active chroot, installer, and binary stage markers and any binary rootfs cache to unique `.stale-incomplete-kernel-*` names. The files remain available for inspection, and live-build can rerun the incomplete stages. Existing chroot, binary, and cache directories are not deleted. Resume only through the guarded build entry point; do not run `lb clean` or remove preserved state.
+
+Shell syntax and the complete non-generating validator passed at 17:46 +05:30. Timestamped evidence is listed in `BUILD_STATUS.md`. The build wrapper attempt exited at sudo before the script ran because interactive authentication is unavailable; see `logs/build-launch-auth-20261215-174911.log`. Resume in an authenticated terminal with `sudo ./build/build-iso.sh --generate`.

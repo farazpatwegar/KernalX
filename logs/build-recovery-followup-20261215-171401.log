@@ -1,0 +1,4 @@
+Recovery follow-up: 2026-12-15T17:14:01+05:30
+Attempted approved command: sudo mv -- .build/binary_chroot .build/binary_chroot.stale-20261215-170340 && sudo ./build/build-iso.sh --generate
+Result: sudo authentication failed before the first command ran; marker remains present and no build started.
+Script guard added at build/build-iso.sh: after auto/config, if .build/binary_chroot exists while chroot/chroot is absent, move marker to a unique .stale-* path, preserving it, before lb build.
