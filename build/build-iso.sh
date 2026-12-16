@@ -9,6 +9,7 @@ if [[ "${1:-}" != --generate || $# -ne 1 ]]; then
 fi
 [[ "$EUID" -eq 0 ]] || { echo 'Run the approved build command through sudo.' >&2; exit 1; }
 cd "$ROOT_DIR"
+"$ROOT_DIR/scripts/stage-dev-manager.sh"
 "$ROOT_DIR/scripts/apply-branding.sh"
 "$ROOT_DIR/scripts/validate-prebuild.sh"
 free_kb="$(df -Pk "$ROOT_DIR" | awk 'NR==2 {print $4}')"

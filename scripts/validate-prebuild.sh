@@ -18,12 +18,9 @@ pass "Host platform ${PRETTY_NAME}; $(dpkg --print-architecture)"
 [[ ! -e "$ROOT_DIR/output/KernelX-OS-1.0.0-arm64.iso" ]] && pass 'Expected ISO does not exist' || fail 'Refusing to treat existing ISO as unverified'
 for file in auto/config config/kernelx.conf config/package-lists/base.list config/package-lists/desktop.list config/package-lists/developer.list config/package-lists/mobile.list; do [[ -s "$ROOT_DIR/$file" ]] || fail "missing $file"; done
 pass 'Required live-build configuration and package lists exist'
-code_repo_config="$ROOT_DIR/config/vendor/microsoft-code.list"
-code_repo_key="$ROOT_DIR/config/vendor/microsoft-code.key"
-[[ -s "$code_repo_config" && -s "$code_repo_key" ]] || fail 'official Microsoft VS Code ARM64 repository or signing key is missing before package installation'
-rg -Fq 'packages.microsoft.com/repos/code' "$code_repo_config" || fail 'VS Code APT source does not use the official Microsoft repository'
-rg -Fq '[arch=arm64]' "$code_repo_config" || fail 'VS Code APT source is not restricted to ARM64'
-[[ "$(sha256sum "$code_repo_key" | awk '{print $1}')" == '2fa9c05d591a1582a9aba276272478c262e95ad00acf60eaee1644d93941e3c6' ]] || fail 'Microsoft repository signing key differs from the reviewed official key'
+for obsolete_repo_file in "$ROOT_DIR/config/archives/microsoft-code.list" "$ROOT_DIR/config/archives/microsoft-code.key"; do
+  [[ ! -e "$obsolete_repo_file" ]] || fail "obsolete VS Code APT source/key is still staged: $obsolete_repo_file"
+done
 command -v mksquashfs >/dev/null 2>&1 || fail 'mksquashfs is required to validate the configured SquashFS compressor'
 rg -Fq -- "--chroot-squashfs-compression-level ''" "$ROOT_DIR/auto/config" || fail 'auto/config must explicitly clear stale generic compression level for XZ'
 squashfs_help="$(mksquashfs -help 2>&1)" || fail 'could not read installed mksquashfs options'
@@ -52,6 +49,7 @@ for file in \
   config/includes.chroot/etc/lightdm/lightdm.conf.d/50-kernelx-live.conf \
   config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml \
   config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml \
+  config/includes.chroot/etc/skel/.config/xfce4/helpers.rc \
   config/includes.chroot/usr/share/backgrounds/kernelx-nord.png \
   config/includes.chroot/usr/share/plymouth/themes/kernelx/kernelx.plymouth \
   config/includes.chroot/usr/share/applications/kernelx-dev.desktop \
@@ -63,6 +61,7 @@ rg -Fq '[Seat:*]' "$lightdm_live_config" || fail 'LightDM live seat is not confi
 rg -Fq 'autologin-user=kernelx' "$lightdm_live_config" || fail 'live user autologin is not configured'
 rg -Fq 'autologin-user-timeout=0' "$lightdm_live_config" || fail 'live user autologin is not immediate'
 rg -Fq 'user-session=xfce' "$lightdm_live_config" || fail 'LightDM live user session is not Xfce'
+rg -Fq 'WebBrowser=firefox' "$ROOT_DIR/config/includes.chroot/etc/skel/.config/xfce4/helpers.rc" || fail 'Firefox ESR is not configured as the default Xfce browser'
 greeter_config="$ROOT_DIR/config/includes.chroot/etc/lightdm/lightdm-gtk-greeter.conf"
 rg -Fq 'logo=/usr/share/icons/hicolor/512x512/apps/kernelx.png' "$greeter_config" || fail 'LightDM greeter does not use the KernelX logo'
 rg -Fq 'PRETTY_NAME="KernelX OS 1.0.0"' "$ROOT_DIR/config/includes.chroot/usr/lib/os-release" || fail 'system identity does not use KernelX branding'
@@ -95,14 +94,20 @@ rg -q 'desktop-image: "splash.png"' "$ROOT_DIR/config/bootloaders/grub-pc/theme.
 rg -q 'desktop-image: "\.\./splash.png"' "$ROOT_DIR/config/bootloaders/grub-pc/live-theme/theme.txt" || fail 'live GRUB theme does not reference its staged splash image'
 cmp -s "$ROOT_DIR/branding/assets/kernelx-nord-wallpaper.png" "$ROOT_DIR/config/bootloaders/grub-pc/splash.png" || fail 'GRUB splash does not match the source KernelX wallpaper'
 pass 'GRUB theme splash references resolve to the reproducibly staged PNG'
-# The copy shipped in the chroot must match the developer manager and manifests under source control.
-cmp -s "$ROOT_DIR/scripts/dev/kernelx-dev" "$ROOT_DIR/config/includes.chroot/usr/local/lib/kernelx-dev/kernelx-dev" || fail 'staged developer manager is stale'
+# The copies shipped in the chroot must match all manager scripts and manifests under source control.
+for source in "$ROOT_DIR"/scripts/dev/*.sh "$ROOT_DIR/scripts/dev/kernelx-dev"; do
+  staged="$ROOT_DIR/config/includes.chroot/usr/local/lib/kernelx-dev/$(basename "$source")"
+  cmp -s "$source" "$staged" || fail "staged developer manager file is stale: $(basename "$source")"
+done
 for source in "$ROOT_DIR"/config/dev-profiles/*.list; do
   staged="$ROOT_DIR/config/includes.chroot/usr/local/lib/kernelx-dev/profiles/$(basename "$source")"
   cmp -s "$source" "$staged" || fail "staged developer profile is stale: $(basename "$source")"
 done
-pass 'Developer manager and all optional profile manifests match their staged copies'
-# Resolve packages using isolated Debian and Microsoft ARM64 indexes. This does
+staged_cli="$ROOT_DIR/config/includes.chroot/usr/local/bin/kernelx-dev"
+[[ -x "$staged_cli" ]] || fail 'staged kernelx-dev command wrapper is missing or not executable'
+rg -Fq 'exec /usr/local/lib/kernelx-dev/kernelx-dev "$@"' "$staged_cli" || fail 'staged kernelx-dev command wrapper is invalid'
+pass 'Developer manager scripts, wrapper, and all optional profile manifests match their staged copies'
+# Resolve packages using isolated Debian ARM64 indexes. This does
 # not modify the host's configured APT sources, indexes, or installed packages.
 external_apt_tmp="$(mktemp -d)"
 trap 'rm -rf "$external_apt_tmp"' EXIT
@@ -110,7 +115,6 @@ mkdir -p "$external_apt_tmp/lists/partial"
 cat > "$external_apt_tmp/sources.list" <<EOF
 deb [arch=arm64] http://deb.debian.org/debian trixie main contrib non-free-firmware
 deb [arch=arm64] http://security.debian.org/debian-security trixie-security main contrib non-free-firmware
-deb [arch=arm64 signed-by=$code_repo_key] https://packages.microsoft.com/repos/code stable main
 EOF
 apt_options=(
   -o "Dir::Etc::sourcelist=$external_apt_tmp/sources.list"
@@ -135,6 +139,9 @@ while IFS= read -r list; do
     printf 'APT ARM64 candidate: %-30s %s (%s)\n' "$package" "$candidate" "$architecture"
   done < <(awk 'NF && $1 !~ /^#/ {print $1}' "$list")
 done < <(find "$ROOT_DIR/config/package-lists" -maxdepth 1 -name '*.list' ! -name 'build-host.list' -print | sort)
+rg -Fxq 'firefox-esr' "$ROOT_DIR/config/package-lists/desktop.list" || fail 'Firefox ESR is not included as the default browser'
+if rg -ni '^code([[:space:]]|$)' "$ROOT_DIR/config/package-lists"/{base,desktop,developer,mobile}.list; then fail 'Visual Studio Code must remain outside the base image'; fi
+pass 'Firefox ESR is the default browser; Visual Studio Code remains optional'
 if rg -ni '^(android-sdk|android-studio|default-jdk|openjdk|nodejs|npm|php|composer|python3-(dev|pip)|build-essential|gcc|g\+\+|docker|rustc|cargo|golang|gradle|maven|react-native)([[:space:]]|$)' "$ROOT_DIR/config/package-lists"/{base,desktop,developer,mobile}.list; then fail 'optional developer dependencies found in automatic ISO lists'; fi
 pass 'Language SDKs and compiler toolchains remain outside automatic ISO packages'
 # Check package dependency resolution without applying changes.
@@ -142,6 +149,7 @@ packages="$(awk 'NF && $1 !~ /^#/ {print $1}' "$ROOT_DIR/config/package-lists"/{
 apt-get "${apt_options[@]}" -s install $packages > "$apt_simulation_log" || fail 'APT target package simulation failed'
 ! rg -q '^Inst pulseaudio ' "$apt_simulation_log" || fail 'PulseAudio conflicts with the selected PipeWire profile'
 ! rg -q '^Remv ' "$apt_simulation_log" || fail 'Target APT transaction would remove packages'
+! rg -q '^Inst code ' "$apt_simulation_log" || fail 'clean target dependency closure contains optional Visual Studio Code'
 if rg -q '^Inst (build-essential|gcc|g\+\+|nodejs|npm|python3-pip|python3-venv|php-cli|composer|openjdk|rustc|cargo|golang-go|docker\.io|android-sdk) ' "$apt_simulation_log"; then fail 'clean target dependency closure contains a development toolchain'; fi
 pass 'Clean-target APT dependency simulation completed without installation (matching apt-recommends=false)'
 # Parse every project shell entry and verify executability of operational scripts.

@@ -1,21 +1,22 @@
 # Build status
 
-Updated: 2026-12-16 10:14 +05:30 (default browser/editor and release rebuild)
+Updated: 2026-12-16 10:38 +05:30 (Firefox default and release-path fixes)
 
 ## Current release rebuild
 
 - Owner authorized replacing the older image with a new release build. Two earlier ISO copies are preserved under `output/archive/20261216-093155/` and `output/archive/20261216-094709/` until a replacement passes checksum and ISO validation.
-- The default desktop now includes Firefox ESR from Debian Trixie and Microsoft Visual Studio Code for ARM64 from Microsoft's signed APT repository. The repository key/source are kept in `config/vendor/`; the guarded root build stages them into `config/archives/` before validation and package resolution. Key SHA-256: `2fa9c05d591a1582a9aba276272478c262e95ad00acf60eaee1644d93941e3c6`.
-- The pre-build validator now fetches Debian Trixie, Debian security and Microsoft ARM64 indexes into a temporary directory and simulates the entire selected package transaction without changing host APT state. The image will be larger: the current Code package metadata reports about 908 MiB installed; Firefox ESR is about 281 MiB installed. The existing lean build profile and optional language toolchains remain separate, but the release image is no longer minimal in installed size.
+- Per the project's latest release selection, Firefox ESR is included as the default browser and Visual Studio Code remains excluded from the desktop package set. The Microsoft repository source and build staging path have been removed; the base image uses Debian repositories only. Optional terminal editors are available through `kernelx-dev install editors`.
+- Historical package metadata indicated about 908 MiB installed for VS Code and 281 MiB for Firefox ESR. Only VS Code is excluded now; the new target package closure and resulting ISO size have not yet been measured.
+- The previous validator result used the earlier package set. Rerun it against the current manifest; it now verifies Firefox is selected, VS Code is excluded, stale Microsoft repo files are absent, and uses isolated Debian Trixie/security indexes only.
 - `output/archive/` is now ignored by Git. Older ISO files are retained until a replacement has been built and verified, then only those prior ISO/checksum artifacts will be removed as requested.
-- Shell syntax passed at 10:12 +05:30. The first validator attempt stopped before simulation because the architecture lookup used host APT indexes for the Microsoft package; this is being corrected to use the isolated indexes. Logs: `logs/shell-syntax-release-software-20261216-101246.log` and `logs/prebuild-release-software-20261216-101246.log` (incomplete attempt).
+- Shell syntax passed for earlier source state. The latest lightweight manager safety and package-set edits still require current validation.
 - No fresh ISO build has started. The prior images do not contain the latest installer/login and preinstalled-software changes. Build-state directories and caches remain preserved.
 
 ## Current blockers
 
-1. Rerun the complete validator after correcting isolated ARM64 package metadata lookup.
+1. Rerun shell syntax and complete non-generating validation for the Debian-only lean package set.
 2. ISO generation requires an authenticated root session; the current shell's `sudo -n` check reports that a password is required.
-3. Boot, login/autologin, installer, browser, VS Code, and checksum verification remain pending the new image.
+3. Boot, login/autologin, installer, Firefox ESR launch, optional developer tools, and checksum verification remain pending the new image.
 
 ## Current state
 

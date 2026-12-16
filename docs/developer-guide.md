@@ -20,7 +20,7 @@ Supported environments: `node`, `python`, `java`, `php`, `cpp`, `rust`, `go`, `r
 
 Before installing, the manager checks Debian version, ARM64 architecture, Debian mirror connectivity, free space, package candidates, and package architecture. It shows an APT simulation and asks before making changes. `--dry-run` stops after the simulation. Each profile uses only its own manifest, installs missing packages only, and logs the operation under `/var/log/kernelx/` when writable or `~/.local/state/kernelx/logs/` otherwise. PHP extensions are optional; request Debian extension package names without the `php-` prefix as a comma-separated list.
 
-The manager records which direct packages it installed. `kernelx-dev remove <name>` asks before removing only those recorded packages, refuses to remove software installed outside the manager, and leaves dependencies in place. It blocks installing Docker and Podman together through the manager.
+The manager records which direct packages it installed. `kernelx-dev remove <name>` asks before removing only those recorded packages, refuses to remove software installed outside the manager, and refuses an APT plan that would also remove unrequested packages. It blocks installing Docker and Podman together through the manager.
 
 React Native uses Debian Node.js/npm, then a project-local CLI so projects can choose their own version:
 

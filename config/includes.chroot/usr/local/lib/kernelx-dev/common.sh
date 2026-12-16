@@ -133,7 +133,7 @@ kx_dev_apt_prefix() {
 }
 
 kx_dev_simulate() {
-  local action="$1" output
+  local action="$1" output line removal package found
   shift
   if [[ "$action" == install ]]; then
     output="$(apt-get -s install --no-install-recommends "$@" 2>&1)" || { printf '%s\n' "$output" >&2; return 1; }
@@ -143,6 +143,23 @@ kx_dev_simulate() {
   printf '%s\n' "$output"
   if [[ "$action" == install ]] && grep -Eq '^Remv ' <<< "$output"; then
     echo 'APT would remove installed packages to satisfy this profile; refusing the installation.' >&2; return 1
+  fi
+  if [[ "$action" == remove ]]; then
+    local -a unexpected_removals=()
+    while IFS= read -r line; do
+      [[ "$line" =~ ^Remv[[:space:]]+([^[:space:]]+) ]] || continue
+      removal="${BASH_REMATCH[1]%%:*}"
+      found=0
+      for package in "$@"; do
+        if [[ "${package%%:*}" == "$removal" ]]; then found=1; break; fi
+      done
+      (( found == 1 )) || unexpected_removals+=("$removal")
+    done <<< "$output"
+    if ((${#unexpected_removals[@]})); then
+      printf 'APT would also remove unrequested packages: %s\n' "${unexpected_removals[*]}" >&2
+      echo 'Refusing the removal; review the dependency changes and resolve them manually.' >&2
+      return 1
+    fi
   fi
 }
 

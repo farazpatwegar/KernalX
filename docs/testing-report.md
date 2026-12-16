@@ -1,5 +1,11 @@
 # Testing report — 2026-12-15
 
+## Lean base-image update — 2026-12-16
+
+- Per the project's latest release selection, Firefox ESR is included as the default browser and Visual Studio Code remains outside the automatic desktop package list. The Microsoft repository source/staging path has been removed; target validation uses only Debian Trixie and security indexes.
+- Developer-manager removal simulations now reject APT plans that would remove packages beyond the manager-owned profile packages.
+- The prior package-addition measurements below are historical; the refreshed ARM64 package simulation and ISO-size/runtime effects still require validation and a new build.
+
 ## Release package additions — 2026-12-16
 
 - Added Firefox ESR from Debian Trixie and Microsoft Visual Studio Code from Microsoft's signed ARM64 repository to the default desktop package manifest.

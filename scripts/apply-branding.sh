@@ -17,18 +17,17 @@ if [[ "$EUID" -eq 0 || -w "$ROOT_DIR/config/includes.installer" ]]; then
 else
   echo 'Installer logo staging skipped: config/includes.installer is root-owned; the guarded build wrapper stages it before validation.'
 fi
-if [[ "$EUID" -eq 0 || -w "$ROOT_DIR/config/archives" ]]; then
-  for file in microsoft-code.key microsoft-code.list; do
-    source="$ROOT_DIR/config/vendor/$file"
-    target="$ROOT_DIR/config/archives/$file"
-    if [[ -e "$target" ]]; then
-      cmp -s "$source" "$target" || { echo "Refusing to overwrite different existing archive configuration: $target" >&2; exit 1; }
-    else
-      install -m 0644 "$source" "$target"
-    fi
-  done
-else
-  echo 'VS Code APT source staging skipped: config/archives is root-owned; the guarded build wrapper stages it before validation.'
+legacy_code_repo_files=(
+  "$ROOT_DIR/config/archives/microsoft-code.list"
+  "$ROOT_DIR/config/archives/microsoft-code.key"
+)
+if [[ -e "${legacy_code_repo_files[0]}" || -e "${legacy_code_repo_files[1]}" ]]; then
+  [[ "$EUID" -eq 0 || -w "$ROOT_DIR/config/archives" ]] || {
+    echo 'Cannot remove obsolete VS Code APT staging files: config/archives is not writable.' >&2
+    exit 1
+  }
+  rm -f -- "${legacy_code_repo_files[@]}"
+  echo 'Removed obsolete VS Code APT repository staging files.'
 fi
 for f in "$ROOT_DIR/branding/assets/kernelx-mark.svg" "$ROOT_DIR/branding/assets/kernelx-wordmark.svg"; do test -s "$f"; done
 for f in "$ROOT_DIR/branding/assets/kernelx-installer-banner.svg" "$ROOT_DIR/branding/assets/kernelx-installer-banner.png"; do test -s "$f"; done

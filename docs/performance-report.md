@@ -11,6 +11,7 @@ The 16:08 snapshot measured `MemTotal=4,007,372 KiB` (3.82 GiB), `MemAvailable=3
 ## Implemented size and service controls
 
 - Removed broad `xfce4-goodies`; retained a curated desktop selection.
+- Excluded Visual Studio Code while retaining Firefox ESR as the default browser; historical package metadata estimated about 908 MiB installed for VS Code and 281 MiB for Firefox. The new package closure and ISO size have not yet been measured.
 - Kept all language SDK/compiler profiles out of the target package lists.
 - Set `--apt-recommends false` and list required X11/desktop integrations explicitly.
 - Retained XZ SquashFS compression. The installed mksquashfs 4.6.1 supports XZ dictionary-size and BCJ options, but not `-Xcompression-level`; KernelX leaves the compressor-specific level unset and uses the tool's supported defaults.

@@ -8,7 +8,7 @@ Run non-generating validation with:
 ./scripts/validate-prebuild.sh
 ```
 
-The validator checks configuration, ARM64 package candidates, isolated Debian and Microsoft APT indexes, dependency simulation, shell syntax and modes, desktop XML/SVG, dependency tools, branding staging parity, and UEFI/SquashFS settings resolved by `lb config` in a temporary directory. VS Code's ARM64 repository is signed with the public key in `config/vendor/`; `scripts/apply-branding.sh` stages the source/key into `config/archives/` when run as root before the validator and package installation. APT simulations use temporary indexes and do not change host package state. The validator checks the installed `mksquashfs` XZ option list and rejects the unsupported generic compression-level option. It does not invoke `lb build`. Set `KERNELX_VALIDATION_LOG` and `KERNELX_APT_SIMULATION_LOG` to save new logs without replacing the default historical paths.
+The validator checks configuration, ARM64 package candidates, isolated Debian APT indexes, dependency simulation, shell syntax and modes, desktop XML/SVG, dependency tools, staged developer-manager parity, and UEFI/SquashFS settings resolved by `lb config` in a temporary directory. Firefox ESR is installed from Debian; no third-party package repository or heavyweight editor is included. APT simulations use temporary indexes and do not change host package state. The validator checks the installed `mksquashfs` XZ option list and rejects the unsupported generic compression-level option. It does not invoke `lb build`. Set `KERNELX_VALIDATION_LOG` and `KERNELX_APT_SIMULATION_LOG` to save new logs without replacing the default historical paths.
 
 ## SquashFS compression compatibility and recovery
 

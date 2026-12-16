@@ -2,12 +2,12 @@
 
 ## Current release work — 2026-12-16
 
-- [x] Add Firefox ESR and official ARM64 Visual Studio Code to the default desktop package set.
-- [x] Add the Microsoft signed repository key/source to build staging and isolate external APT indexes during validation.
+- [x] Include Firefox ESR as the default browser and keep Visual Studio Code out of the default desktop package set.
+- [x] Remove the unused Microsoft repository source/staging path; validate target packages against Debian indexes only.
 - [x] Ignore archived release ISO artifacts in Git while retaining them until replacement verification.
-- [ ] Rerun shell syntax checks and complete non-generating pre-build validation after fixing the isolated APT candidate lookup.
+- [ ] Rerun shell syntax checks and complete non-generating pre-build validation for the lean package set.
 - [ ] Build the replacement ISO from current source with the authenticated root build command; preserve chroot/cache and review any resumed-stage errors.
-- [ ] Verify ISO, checksum, ARM64 UEFI boot, automatic live login, guided installer account creation, Firefox and VS Code launch; then remove only the superseded archived ISO and checksum files.
+- [ ] Verify ISO, checksum, ARM64 UEFI boot, automatic live login, guided installer account creation, Firefox ESR launch, and optional developer tools; then remove only the superseded archived ISO and checksum files.
 - [ ] Record installed-size and runtime results before calling the image production-ready.
 
 ## Verified phase status (2026-12-15 final pre-build review)

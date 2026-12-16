@@ -33,6 +33,13 @@ rg -q 'KernelX Developer Manager' "$TEST_DIR/menu.out" || fail 'interactive menu
 pass 'interactive menu and exit selection'
 
 source "$ROOT_DIR/scripts/dev/common.sh"
+if bash -c 'source "$1"; apt-get() { printf "%s\n" "Remv dependent-app [1.0]" "Remv owned-package [1.0]"; }; kx_dev_simulate remove owned-package' _ "$ROOT_DIR/scripts/dev/common.sh" > "$TEST_DIR/remove-dependency.out" 2>&1; then
+  fail 'refusal to remove packages that depend on the manager-owned package'
+fi
+rg -q 'APT would also remove unrequested packages: dependent-app' "$TEST_DIR/remove-dependency.out" || fail 'unexpected removal dependency message'
+bash -c 'source "$1"; apt-get() { printf "%s\n" "Remv owned-package [1.0]"; }; kx_dev_simulate remove owned-package' _ "$ROOT_DIR/scripts/dev/common.sh" > "$TEST_DIR/remove-owned-only.out" 2>&1 || fail 'allow removal of only the requested manager-owned package'
+pass 'removal simulation refuses unrelated reverse-dependency removals'
+
 while IFS= read -r profile; do
   manifest="$(kx_dev_manifest "$profile")"
   [[ -s "$manifest" ]] || fail "empty profile manifest: $profile"
