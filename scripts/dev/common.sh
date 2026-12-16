@@ -95,6 +95,27 @@ kx_dev_package_installed() {
   [[ "$(dpkg-query -W -f='${db:Status-Abbrev}' "$1" 2>/dev/null || true)" == ii* ]]
 }
 
+kx_dev_lists_state() {
+  local dir="${KX_DEV_APT_LISTS:-/var/lib/apt/lists}"
+  if ! compgen -G "$dir/*_Packages*" >/dev/null; then echo missing
+  elif [[ -z "$(find "$dir" -maxdepth 1 -name '*_Packages*' -mtime -7 -print -quit)" ]]; then echo stale
+  else echo fresh; fi
+}
+
+kx_dev_refresh_lists() {
+  local state prefix
+  state="$(kx_dev_lists_state)"
+  [[ "$state" != fresh ]] || return 0
+  echo "APT package lists are $state."
+  if kx_dev_confirm 'Download the latest package lists now (apt-get update)?'; then
+    prefix="$(kx_dev_apt_prefix)"
+    # shellcheck disable=SC2086
+    $prefix update || { echo 'apt-get update failed. Check the network and APT sources.' >&2; return 1; }
+  elif [[ "$state" == missing ]]; then
+    echo 'Cannot install without package lists.' >&2; return 1
+  fi
+}
+
 kx_dev_check_packages() {
   local package candidate arch_line
   for package in "$@"; do
@@ -202,9 +223,20 @@ kx_dev_verify_profile() {
   done
 }
 
+kx_dev_describe() {
+  case "$1" in
+    node) echo 'Node.js and npm';; python) echo 'Python, pip, and venv';; java) echo 'OpenJDK, Maven, and Gradle';;
+    php) echo 'PHP CLI and Composer';; cpp) echo 'C/C++ compiler and build tools';; rust) echo 'Rust and Cargo';;
+    go) echo 'Go toolchain';; react-native) echo 'Node.js base; project-local CLI';; android) echo 'Debian Android SDK and platform tools';;
+    docker) echo 'Docker Engine from Debian';; terminal-tools) echo 'tmux, fzf, ripgrep, jq, btop and more';; editors) echo 'Neovim and Vim';;
+    github-cli) echo 'GitHub CLI';; podman) echo 'Alternative container runtime';; pipx) echo 'Python app installer';; pnpm) echo 'Corepack, pnpm on demand';;
+  esac
+}
+
 kx_dev_list() {
+  local name
   printf '%-20s %s\n' ENVIRONMENT PURPOSE
-  printf '%-20s %s\n' node 'Node.js and npm' python 'Python, pip, and venv' java 'OpenJDK, Maven, and Gradle' php 'PHP CLI and Composer' cpp 'C/C++ compiler and build tools' rust 'Rust and Cargo' go 'Go toolchain' react-native 'Node.js base; project-local CLI' android 'Debian Android SDK and platform tools' docker 'Docker Engine from Debian' terminal-tools 'Optional terminal utilities' editors 'Neovim and Vim' github-cli 'GitHub CLI' podman 'Alternative container runtime' pipx 'Python app installer' pnpm 'Corepack, pnpm on demand'
+  while IFS= read -r name; do printf '%-20s %s\n' "$name" "$(kx_dev_describe "$name")"; done < <(kx_dev_names)
 }
 
 kx_dev_status() {
@@ -216,6 +248,22 @@ kx_dev_status() {
     else state=not-installed; fi
     printf '%-16s %s\n' "$profile" "$state"
   done < <(kx_dev_names)
+}
+
+kx_dev_post_install() {
+  local user="${SUDO_USER:-${USER:-$(id -un)}}" sudo_cmd=''
+  (( EUID == 0 )) || sudo_cmd=sudo
+  case "$1" in
+    docker)
+      $sudo_cmd systemctl enable --now docker || echo 'Start Docker manually: sudo systemctl start docker'
+      if [[ "$user" != root ]] && kx_dev_confirm "Let $user run docker without sudo? (the docker group is root-equivalent)"; then
+        $sudo_cmd usermod -aG docker "$user" && echo 'Log out and back in to apply.'
+      fi ;;
+    pipx) pipx ensurepath || true ;;
+    android) echo 'For USB debugging, enable it on the phone, then run: adb devices' ;;
+    python) echo 'Use a virtual environment: python3 -m venv .venv && . .venv/bin/activate' ;;
+    pnpm) echo 'Run: corepack pnpm --version' ;;
+  esac
 }
 
 kx_dev_install() {
@@ -263,6 +311,7 @@ kx_dev_install() {
   fi
   kx_dev_check_network
   kx_dev_check_disk "$profile"
+  kx_dev_refresh_lists
   kx_dev_check_packages "${missing[@]}"
   printf 'Selected environment: %s\nPackages to install: %s\n' "$profile" "${missing[*]}"
   echo 'Disk requirement above is a conservative profile estimate; APT simulation below includes resolved dependencies.'
@@ -285,6 +334,7 @@ kx_dev_install() {
   touch "$state_file"
   for package in "${record[@]}"; do grep -Fxq "$package" "$state_file" || printf '%s\n' "$package" >> "$state_file"; done
   echo "The $profile environment is installed and verified."
+  kx_dev_post_install "$profile"
   if [[ "$profile" == react-native ]]; then
     echo 'React Native CLI is project-local. Run: npx @react-native-community/cli@latest init MyApp'
   fi
@@ -306,7 +356,7 @@ kx_dev_remove() {
   mapfile -t remove_packages < "$state_file"
   while IFS= read -r other; do
     [[ "$other" == "$profile" ]] && continue
-    if kx_dev_profile_installed "$other"; then
+    if [[ -s "$KX_DEV_STATE_DIR/$other.list" ]]; then
       local other_package
       while IFS= read -r other_package; do
         for package in "${remove_packages[@]}"; do
@@ -332,32 +382,25 @@ kx_dev_remove() {
 }
 
 kx_dev_menu() {
-  local choice name
+  local choice name action i number
+  local -a names=()
   [[ -t 0 && -r /dev/tty ]] || { kx_dev_help; return 2; }
+  mapfile -t names < <(kx_dev_names)
   while true; do
-    cat <<'MENU'
-
-KernelX Developer Manager
-1. Install Node.js
-2. Install Python
-3. Install Java
-4. Install PHP
-5. Install C/C++
-6. Install Rust
-7. Install Go
-8. Install React Native
-9. Install Android tools
-10. Install Docker
-11. View installed environments
-12. Exit
-MENU
-    printf 'Select an option: ' > /dev/tty
+    printf '\n\033[1;36mKernelX Developer Manager\033[0m\n\n'
+    for i in "${!names[@]}"; do
+      name="${names[i]}"; action=' '
+      kx_dev_profile_installed "$name" && action='*'
+      printf '%3d. [%s] %-16s %s\n' "$((i + 1))" "$action" "$name" "$(kx_dev_describe "$name")"
+    done
+    printf '\n[*] installed   number = install, r<number> = remove, q = quit\nSelect: ' > /dev/tty
     IFS= read -r choice < /dev/tty || return 0
-    case "$choice" in
-      1) name=node;; 2) name=python;; 3) name=java;; 4) name=php;; 5) name=cpp;;
-      6) name=rust;; 7) name=go;; 8) name=react-native;; 9) name=android;; 10) name=docker;;
-      11) kx_dev_status; continue;; 12) return 0;; *) echo 'Choose a number from 1 to 12.'; continue;;
-    esac
-    kx_dev_install "$name" || true
+    action=install
+    [[ "$choice" == r* ]] && { action=remove; choice="${choice#r}"; }
+    [[ "$choice" == q ]] && return 0
+    number=0
+    [[ "$choice" =~ ^[0-9]{1,3}$ ]] && number=$((10#$choice))
+    if (( number < 1 || number > ${#names[@]} )); then echo "Choose 1 to ${#names[@]}, r<number> or q."; continue; fi
+    bash "$KX_DEV_DIR/kernelx-dev" "$action" "${names[number - 1]}" || echo "The $action did not finish; see the messages above."
   done
 }

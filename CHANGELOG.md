@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added a graphical Developer Manager with search, status, install/remove and its own icons.
+- Fixed installs failing on fresh images with no APT package lists.
+- Fixed the terminal menu continuing after failed checks; it now lists all 16 environments and can remove them.
+- Fixed Node.js and React Native blocking each other's removal.
+- Added post-install steps (Docker service and group, pipx PATH), keyboard shortcuts and a Nord terminal theme.
 - Replaced the top panel and Plank with one bottom taskbar (Whisker menu and Docklike).
 - Added six original wallpapers, KernelX app icons, `kernelx-wallpaper`, `kernelx-display` and `kernelx-setup`.
 - Fixed the GTK theme having no base widget styles.

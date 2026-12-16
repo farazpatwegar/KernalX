@@ -1,0 +1,133 @@
+#!/usr/bin/python3
+"""Graphical front end for kernelx-dev. All system changes happen in a terminal through the CLI."""
+import os
+import shlex
+import shutil
+import subprocess
+import threading
+
+import gi
+
+gi.require_version("Gtk", "3.0")
+from gi.repository import GLib, Gtk, Pango  # noqa: E402
+
+CLI = os.environ.get("KERNELX_DEV", "/usr/local/bin/kernelx-dev")
+STATE = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "kernelx/dev-installed")
+
+
+def cli_lines(command):
+    """Return {name: rest-of-line} from `kernelx-dev list` or `status`."""
+    out = subprocess.run([CLI, command], capture_output=True, text=True, check=True).stdout
+    return dict((p[0], p[1].strip()) for p in (line.split(None, 1) for line in out.splitlines()[1:]) if len(p) == 2)
+
+
+class Manager(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="KernelX Developer Manager")
+        self.set_default_size(760, 620)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_icon_name("kernelx-dev")
+        self.busy = False
+        self.rows = {}
+
+        bar = Gtk.HeaderBar(title="Developer Manager", show_close_button=True)
+        self.set_titlebar(bar)
+        refresh = Gtk.Button.new_from_icon_name("view-refresh-symbolic", Gtk.IconSize.BUTTON)
+        refresh.set_tooltip_text("Refresh status")
+        refresh.connect("clicked", lambda *_: self.refresh())
+        bar.pack_end(refresh)
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin=12)
+        self.add(box)
+        self.search = Gtk.SearchEntry(placeholder_text="Search environments")
+        self.search.connect("search-changed", lambda *_: self.list.invalidate_filter())
+        box.pack_start(self.search, False, False, 0)
+        scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
+        box.pack_start(scroll, True, True, 0)
+        self.list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        self.list.set_filter_func(lambda row: self.search.get_text().lower() in row.text)
+        scroll.add(self.list)
+        self.status = Gtk.Label(xalign=0)
+        box.pack_start(self.status, False, False, 0)
+
+        for name, about in cli_lines("list").items():
+            self.add_row(name, about)
+        self.refresh()
+
+    def add_row(self, name, about):
+        row = Gtk.ListBoxRow(activatable=False)
+        row.text = f"{name} {about}".lower()
+        line = Gtk.Box(spacing=12, margin=8)
+        row.add(line)
+        icon = Gtk.Image.new_from_icon_name(f"kernelx-env-{name}", Gtk.IconSize.DIALOG)
+        icon.set_pixel_size(44)
+        line.pack_start(icon, False, False, 0)
+        text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+        title = Gtk.Label(xalign=0)
+        title.set_markup(f"<b>{GLib.markup_escape_text(name)}</b>")
+        text.add(title)
+        text.add(Gtk.Label(label=about, xalign=0, ellipsize=Pango.EllipsizeMode.END))
+        line.pack_start(text, True, True, 0)
+        badge = Gtk.Label()
+        line.pack_start(badge, False, False, 0)
+        button = Gtk.Button(valign=Gtk.Align.CENTER, width_request=100)
+        button.connect("clicked", self.run, name)
+        line.pack_start(button, False, False, 0)
+        self.rows[name] = (badge, button)
+        self.list.add(row)
+
+    def refresh(self):
+        def work():
+            try:
+                result = cli_lines("status")
+            except (OSError, subprocess.CalledProcessError) as error:
+                result = str(error)
+            GLib.idle_add(self.apply, result)
+
+        self.status.set_text("Checking installed environments…")
+        threading.Thread(target=work, daemon=True).start()
+
+    def apply(self, result):
+        if isinstance(result, str):
+            self.status.set_text(f"Could not read status: {result}")
+            return
+        count = 0
+        for name, (badge, button) in self.rows.items():
+            installed = result.get(name, "not-installed") != "not-installed"
+            owned = os.path.isfile(os.path.join(STATE, f"{name}.list"))
+            count += installed
+            badge.set_markup('<span foreground="#a3be8c">● Installed</span>' if installed else "")
+            button.action = "remove" if installed else "install"
+            button.set_label("Remove" if installed else "Install")
+            button.set_sensitive(not self.busy and (not installed or owned))
+            button.set_tooltip_text("Installed outside this manager; remove it with apt" if installed and not owned else None)
+        self.status.set_text(f"{count} of {len(self.rows)} installed")
+
+    def run(self, button, name):
+        inner = f"{shlex.quote(CLI)} {button.action} {shlex.quote(name)}; echo; read -rp 'Press Enter to close. ' _"
+        if not shutil.which("xfce4-terminal"):
+            self.status.set_text("xfce4-terminal is not installed. Use kernelx-dev in any terminal.")
+            return
+        try:
+            process = subprocess.Popen(["xfce4-terminal", "--disable-server", f"--title={button.action} {name}",
+                                        "-x", "bash", "-c", inner])
+        except OSError as error:
+            self.status.set_text(str(error))
+            return
+        self.busy = True
+        for _, other in self.rows.values():
+            other.set_sensitive(False)
+        self.status.set_text(f"Follow the terminal to {button.action} {name}…")
+
+        def done(pid, _status):
+            self.busy = False
+            self.refresh()
+
+        GLib.child_watch_add(GLib.PRIORITY_DEFAULT, process.pid, done)
+
+
+if __name__ == "__main__":
+    window = Manager()
+    window.connect("destroy", Gtk.main_quit)
+    window.show_all()
+    Gtk.main()

@@ -28,7 +28,7 @@ pass 'shell syntax'
 pass 'help, list, and status commands'
 
 command -v script >/dev/null 2>&1 || fail 'pseudo-terminal utility is required to check menu'
-script -q -e -c "$MANAGER" /dev/null <<< '12' > "$TEST_DIR/menu.out"
+script -q -e -c "$MANAGER" /dev/null <<< 'q' > "$TEST_DIR/menu.out"
 rg -q 'KernelX Developer Manager' "$TEST_DIR/menu.out" || fail 'interactive menu output'
 pass 'interactive menu and exit selection'
 
@@ -50,7 +50,7 @@ while IFS= read -r profile; do
   pass "manifest, ARM64 candidates, and dry-run dependency resolution: $profile"
 done < <(kx_dev_names)
 
-if rg -v '^\s*(#|$)' "$ROOT_DIR/config/package-lists/developer.list" "$ROOT_DIR/config/package-lists/mobile.list" "$ROOT_DIR/config/package-lists/desktop.list" | rg -i 'gcc|g\+\+|build-essential|python|node|npm|java|jdk|php|composer|rust|cargo|golang|docker|podman|android-sdk|cmake|ninja|gdb|pipx|gradle|maven'; then
+if rg -v '^\s*(#|$)' "$ROOT_DIR/config/package-lists/developer.list" "$ROOT_DIR/config/package-lists/mobile.list" "$ROOT_DIR/config/package-lists/desktop.list" | rg -v '^config.*:python3-gi$|^python3-gi$' | rg -i 'gcc|g\+\+|build-essential|python|node|npm|java|jdk|php|composer|rust|cargo|golang|docker|podman|android-sdk|cmake|ninja|gdb|pipx|gradle|maven'; then
   fail 'developer tools remain in automatic target package lists'
 fi
 pass 'automatic target package lists exclude optional developer profiles'

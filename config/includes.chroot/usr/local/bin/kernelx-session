@@ -7,4 +7,10 @@ sleep 2
 /usr/local/bin/kernelx-wallpaper peaks
 width="$(xrandr --query | awk '/\*/ {split($1, a, "x"); print a[1]; exit}')"
 if [ "${width:-0}" -ge 3000 ]; then /usr/local/bin/kernelx-display 2; fi
+# Added on top of Xfce's default shortcuts.
+shortcut() { xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/$1" -n -t string -s "$2"; }
+shortcut Super_L xfce4-popup-whiskermenu
+shortcut '<Super>e' thunar
+shortcut '<Super>d' kernelx-dev-manager
+shortcut '<Primary><Shift>Escape' xfce4-taskmanager
 touch "$stamp"

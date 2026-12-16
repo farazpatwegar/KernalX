@@ -9,6 +9,6 @@
     <property name="workspace_count" type="int" value="2"/>
     <property name="tile_on_move" type="bool" value="true"/>
     <property name="snap_to_windows" type="bool" value="true"/>
-    <property name="easy_click" type="string" value="Super"/>
+    <property name="easy_click" type="string" value="Alt"/>
   </property>
 </channel>

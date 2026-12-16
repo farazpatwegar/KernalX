@@ -6,6 +6,8 @@ KernelX OS is a lightweight, developer-friendly Debian desktop for ARM64 UEFI co
 
 ![Start menu](docs/images/start-menu.png)
 
+![Developer Manager](docs/images/developer-manager.png)
+
 *Preview rendered from this repo's configuration on Xfce 4.18 in a virtual display; verify the final look on the Trixie image.*
 
 ## Quick start
@@ -39,6 +41,8 @@ sudo ./scripts/write-usb.sh output/KernelX-OS-1.0.0-arm64.iso /dev/sdX
 - Nord dark theme, Papirus icons and KernelX app icons.
 - HiDPI auto-detection on first login; change any time with `kernelx-display 1|2`.
 - **KernelX Setup** for updates, time zone, firewall and developer tools.
+- Graphical **Developer Manager** (`Super+D`) to install or remove 16 environments.
+- Shortcuts: `Super` start menu, `Super+E` files, `Super+D` developer manager, `Ctrl+Shift+Esc` task manager, `Print` screenshot.
 - Firefox ESR, Thunar, terminal, text editor, image viewer, screenshot tool and task manager.
 - NetworkManager for networking and PipeWire for audio.
 - KernelX visual identity across the desktop, login, boot menu, and splash configuration.

@@ -1,5 +1,7 @@
 # KernelX Developer Manager
 
+Open **KernelX Developer Manager** from the start menu (`Super+D`) for the graphical window, or run `kernelx-dev` in a terminal. Install and Remove in the window open a terminal running the same CLI, so the same checks and confirmations apply. Remove is enabled only for packages the manager installed. If package lists are missing or over a week old, the manager offers to run `apt-get update`.
+
 `kernelx-dev` keeps the base install small. It is installed as a lightweight shell CLI; language packages are added only on explicit user request.
 
 ## Commands
