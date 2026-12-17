@@ -7,6 +7,7 @@ case "$command" in
   help|-h|--help) kx_dev_help;;
   list) kx_dev_list;;
   status) kx_dev_status;;
+  repair) kx_dev_repair;;
   install|remove)
     action="$command"
     [[ $# -ge 2 ]] || { kx_dev_help >&2; exit 2; }

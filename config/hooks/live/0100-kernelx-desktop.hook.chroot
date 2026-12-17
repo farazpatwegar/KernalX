@@ -6,3 +6,6 @@ cp -a /usr/share/themes/Greybird-dark/xfwm4/. /usr/share/themes/KernelX-Nord/xfw
 systemctl --root=/ set-default graphical.target
 systemctl --root=/ enable lightdm.service
 systemctl --root=/ enable NetworkManager.service
+# Firewall on by default: deny incoming, allow outgoing (ufw's defaults).
+sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
+systemctl --root=/ enable ufw.service

@@ -26,6 +26,19 @@ librsvg2-common
 x11-xserver-utils
 # Developer Manager window.
 python3-gi
+# Developer essentials.
+git
+curl
+ca-certificates
+openssh-client
+bash-completion
+nano
+unzip
+# Security.
+ufw
+apparmor
+unattended-upgrades
+light-locker
 gir1.2-gtk-3.0
 mousepad
 ristretto

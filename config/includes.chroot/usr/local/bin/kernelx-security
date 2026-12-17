@@ -1,0 +1,11 @@
+#!/bin/sh
+# kernelx-security status | expo-on | expo-off
+set -eu
+# Private LAN ranges only, so a phone can reach Metro on this machine.
+lan='10.0.0.0/8 172.16.0.0/12 192.168.0.0/16'
+case "${1:-status}" in
+  status) sudo ufw status verbose ;;
+  expo-on) for n in $lan; do sudo ufw allow from "$n" to any port 8081 proto tcp; done ;;
+  expo-off) for n in $lan; do sudo ufw delete allow from "$n" to any port 8081 proto tcp; done ;;
+  *) echo 'Usage: kernelx-security status|expo-on|expo-off' >&2; exit 2 ;;
+esac

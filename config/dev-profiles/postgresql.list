@@ -1,0 +1,3 @@
+# postgresql from Debian 13; listens locally by default.
+# kernelx-min-disk-mb: 600
+postgresql

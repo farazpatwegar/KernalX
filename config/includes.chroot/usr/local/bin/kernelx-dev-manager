@@ -11,6 +11,9 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk, Pango  # noqa: E402
 
+GROUPS = {"Languages": "node python java php cpp rust go", "Mobile": "react-native android",
+          "Databases": "postgresql mariadb redis sqlite", "Containers": "docker podman",
+          "Tools": "terminal-tools editors github-cli pipx pnpm"}
 CLI = os.environ.get("KERNELX_DEV", "/usr/local/bin/kernelx-dev")
 STATE = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "kernelx/dev-installed")
 
@@ -42,10 +45,30 @@ class Manager(Gtk.Window):
         self.search = Gtk.SearchEntry(placeholder_text="Search environments")
         self.search.connect("search-changed", lambda *_: self.list.invalidate_filter())
         box.pack_start(self.search, False, False, 0)
+        self.group = ""
+        tabs = Gtk.Box(homogeneous=True)
+        tabs.get_style_context().add_class("linked")
+        first = None
+        for label in ["All", *GROUPS]:
+            tab = Gtk.RadioButton.new_with_label_from_widget(first, label)
+            tab.set_mode(False)
+            tab.connect("toggled", self.pick_group, label)
+            first = first or tab
+            tabs.add(tab)
+        box.pack_start(tabs, False, False, 0)
+        with open("/proc/cmdline") as cmdline:
+            if "boot=live" in cmdline.read().split():
+                note = Gtk.Label(label="Live session: installed software is lost on reboot.", xalign=0)
+                box.pack_start(note, False, False, 0)
+        repair = Gtk.Button(label="Fix installs")
+        repair.set_tooltip_text("Repair APT sources and interrupted installs")
+        repair.connect("clicked", lambda *_: self.terminal("repair", [CLI, "repair"]))
+        bar.pack_start(repair)
         scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
         box.pack_start(scroll, True, True, 0)
         self.list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
-        self.list.set_filter_func(lambda row: self.search.get_text().lower() in row.text)
+        self.list.set_filter_func(lambda row: self.search.get_text().lower() in row.text
+                                  and (not self.group or row.env in GROUPS[self.group].split()))
         scroll.add(self.list)
         self.status = Gtk.Label(xalign=0)
         box.pack_start(self.status, False, False, 0)
@@ -54,9 +77,15 @@ class Manager(Gtk.Window):
             self.add_row(name, about)
         self.refresh()
 
+    def pick_group(self, tab, label):
+        if tab.get_active():
+            self.group = "" if label == "All" else label
+            self.list.invalidate_filter()
+
     def add_row(self, name, about):
         row = Gtk.ListBoxRow(activatable=False)
         row.text = f"{name} {about}".lower()
+        row.env = name
         line = Gtk.Box(spacing=12, margin=8)
         row.add(line)
         icon = Gtk.Image.new_from_icon_name(f"kernelx-env-{name}", Gtk.IconSize.DIALOG)
@@ -104,12 +133,17 @@ class Manager(Gtk.Window):
         self.status.set_text(f"{count} of {len(self.rows)} installed")
 
     def run(self, button, name):
-        inner = f"{shlex.quote(CLI)} {button.action} {shlex.quote(name)}; echo; read -rp 'Press Enter to close. ' _"
+        self.terminal(f"{button.action} {name}", [CLI, button.action, name])
+
+    def terminal(self, title, command):
+        if self.busy:
+            return
+        inner = f"{shlex.join(command)}; echo; read -rp 'Press Enter to close. ' _"
         if not shutil.which("xfce4-terminal"):
             self.status.set_text("xfce4-terminal is not installed. Use kernelx-dev in any terminal.")
             return
         try:
-            process = subprocess.Popen(["xfce4-terminal", "--disable-server", f"--title={button.action} {name}",
+            process = subprocess.Popen(["xfce4-terminal", "--disable-server", f"--title={title}",
                                         "-x", "bash", "-c", inner])
         except OSError as error:
             self.status.set_text(str(error))
@@ -117,7 +151,7 @@ class Manager(Gtk.Window):
         self.busy = True
         for _, other in self.rows.values():
             other.set_sensitive(False)
-        self.status.set_text(f"Follow the terminal to {button.action} {name}…")
+        self.status.set_text(f"Follow the terminal: {title}…")
 
         def done(pid, _status):
             self.busy = False

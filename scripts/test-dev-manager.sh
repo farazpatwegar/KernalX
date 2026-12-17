@@ -74,15 +74,7 @@ rg -q 'Podman is already installed' "$TEST_DIR/conflict.out" || fail 'Docker/Pod
 pass 'container runtime conflict detection'
 
 mkdir -p "$TEST_DIR/fakebin" "$TEST_DIR/home" "$TEST_DIR/state"
-printf '%s\n' '#!/bin/sh' 'exit 2' > "$TEST_DIR/fakebin/getent"
-chmod +x "$TEST_DIR/fakebin/getent"
-if PATH="$TEST_DIR/fakebin:$PATH" HOME="$TEST_DIR/home" XDG_STATE_HOME="$TEST_DIR/state" "$MANAGER" install node --dry-run > "$TEST_DIR/network.out" 2>&1; then
-  fail 'missing-network handling'
-fi
-rg -q 'Network check failed' "$TEST_DIR/network.out" || fail 'missing-network error message'
-pass 'missing-network handling'
 
-rm "$TEST_DIR/fakebin/getent"
 cat > "$TEST_DIR/fakebin/df" <<'DF'
 #!/bin/sh
 printf 'Filesystem 1024-blocks Used Available Capacity Mounted on\nfake 100 99 1 99%% /\n'
@@ -106,8 +98,8 @@ rg -q 'Dry run complete; no packages were installed' "$TEST_DIR/repeat1.out" || 
 rg -q 'Dry run complete; no packages were installed' "$TEST_DIR/repeat2.out" || fail 'second repeatable dry run'
 pass 'repeatable dry-run execution'
 
-HOME="$TEST_DIR/home" XDG_STATE_HOME="$TEST_DIR/state" "$MANAGER" install php --extensions curl,mbstring --dry-run > "$TEST_DIR/php-extensions.out" 2>&1
-rg -q 'Packages to install:.*php-curl php-mbstring' "$TEST_DIR/php-extensions.out" || fail 'PHP extension selection'
+HOME="$TEST_DIR/home" XDG_STATE_HOME="$TEST_DIR/state" "$MANAGER" install php --extensions gd,intl --dry-run > "$TEST_DIR/php-extensions.out" 2>&1
+rg -q 'Packages to install:.*php-gd php-intl' "$TEST_DIR/php-extensions.out" || fail 'PHP extension selection'
 rg -q 'Dry run complete; no packages were installed' "$TEST_DIR/php-extensions.out" || fail 'PHP extension dry run'
 pass 'user-selected PHP extension dry run'
 

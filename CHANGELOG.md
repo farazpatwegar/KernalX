@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Fixed common install failures: missing or cdrom-only APT sources, over-estimated disk needs, apt locks, stale lists and users without sudo. Added `kernelx-dev repair`.
+- Added PostgreSQL, MariaDB, Redis and SQLite; Laravel PHP extensions; category tabs.
+- Security: firewall on by default, automatic security updates, AppArmor, kernel hardening, screen locker, `kernelx-security`.
+- Developer base: git, curl, SSH client, completion and a git-aware prompt.
 - Added a graphical Developer Manager with search, status, install/remove and its own icons.
 - Fixed installs failing on fresh images with no APT package lists.
 - Fixed the terminal menu continuing after failed checks; it now lists all 16 environments and can remove them.

@@ -2,3 +2,8 @@
 # kernelx-min-disk-mb: 800
 php-cli
 composer
+php-curl
+php-mbstring
+php-xml
+php-zip
+php-sqlite3

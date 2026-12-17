@@ -14,6 +14,7 @@ Usage:
   kernelx-dev                         Open the interactive menu
   kernelx-dev list                    List available environments
   kernelx-dev status                  Show installed environments
+  kernelx-dev repair                  Fix APT sources and interrupted installs
   kernelx-dev install <name> [--dry-run] [--extensions name,name]  (PHP only)
   kernelx-dev remove <name> [--dry-run]
   kernelx-dev help
@@ -25,7 +26,7 @@ HELP
 }
 
 kx_dev_names() {
-  printf '%s\n' node python java php cpp rust go react-native android docker terminal-tools editors github-cli podman pipx pnpm
+  printf '%s\n' node python java php cpp rust go react-native android docker terminal-tools editors github-cli podman pipx pnpm postgresql mariadb redis sqlite
 }
 
 kx_dev_validate_name() {
@@ -82,13 +83,68 @@ kx_dev_check_network() {
   echo 'Network check: Debian mirror DNS is reachable.'
 }
 
+kx_dev_is_live() { grep -qw 'boot=live' /proc/cmdline 2>/dev/null; }
+
+kx_dev_required_mb() {
+  # Download plus unpacked size as APT reports it, with a 200 MiB margin.
+  LC_ALL=C apt-get --assume-no -o Debug::NoLocking=1 install --no-install-recommends "$@" 2>/dev/null | awk '
+    function mb(n,u) { gsub(",","",n); return u=="GB" ? n*1024 : u=="MB" ? n : u=="kB" ? n/1024 : n/1048576 }
+    /^Need to get/ { split($4,p,"/"); u=$5; sub("/.*","",u); total+=mb(p[1],u) }
+    /^After this operation/ && /used/ { total+=mb($4,$5) }
+    END { printf "%d", total+200 }'
+}
+
 kx_dev_check_disk() {
-  local profile="$1" required available
-  required="$(kx_dev_min_disk "$profile")"
+  local required available
+  required="$(kx_dev_required_mb "$@" || true)"
+  [[ "$required" =~ ^[0-9]+$ ]] || required=500
   available="$(df -Pm / | awk 'NR==2 {print $4}')"
   [[ "$available" =~ ^[0-9]+$ ]] || { echo 'Unable to determine free disk space.' >&2; return 1; }
-  printf 'Disk space: %s MiB available; profile estimate %s MiB.\n' "$available" "$required"
-  (( available >= required )) || { echo "Insufficient disk space for $profile (need approximately ${required} MiB)." >&2; return 1; }
+  printf 'Disk space: %s MiB free, about %s MiB needed.\n' "$available" "$required"
+  if kx_dev_is_live; then echo 'Live session: software is kept in RAM and lost on reboot. Install KernelX to keep it.'; fi
+  (( available >= required )) && return 0
+  echo "Insufficient disk space (need about ${required} MiB)." >&2
+  if kx_dev_is_live; then echo 'Give the VM more RAM, or install KernelX to disk first.' >&2; fi
+  return 1
+}
+
+kx_dev_has_debian_source() {
+  apt-get indextargets --format '$(URI)' 'Created-By: Packages' 2>/dev/null | grep -Eq '^(https?|mirror\+file|tor\+https?):.*/dists/trixie/main/'
+}
+
+kx_dev_root() {
+  if (( EUID == 0 )); then "$@"
+  elif command -v sudo >/dev/null 2>&1 && sudo -v; then sudo "$@"
+  elif command -v pkexec >/dev/null 2>&1; then pkexec "$@"
+  else echo 'Administrator access is required.' >&2; return 1; fi
+}
+
+# The installer can leave only a cdrom entry behind, which makes every install fail.
+kx_dev_ensure_sources() {
+  local etc="${KX_DEV_APT_ETC:-/etc/apt}"
+  if [[ -f "$etc/sources.list" ]] && grep -q '^deb cdrom:' "$etc/sources.list"; then
+    echo 'Found an installation-media APT entry; disabling it.'
+    kx_dev_root sed -i 's/^deb cdrom:/# &/' "$etc/sources.list"
+  fi
+  kx_dev_has_debian_source && return 0
+  echo 'No Debian 13 online repository is configured.'
+  kx_dev_confirm 'Add the official Debian 13 repositories?' || { echo 'Cannot install without a repository.' >&2; return 1; }
+  printf '%s\n' \
+    'Types: deb' 'URIs: http://deb.debian.org/debian' 'Suites: trixie trixie-updates' \
+    'Components: main contrib non-free-firmware' 'Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg' '' \
+    'Types: deb' 'URIs: http://security.debian.org/debian-security' 'Suites: trixie-security' \
+    'Components: main contrib non-free-firmware' 'Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg' \
+    | kx_dev_root tee "$etc/sources.list.d/kernelx-debian.sources" >/dev/null
+  kx_dev_root apt-get update
+}
+
+kx_dev_repair() {
+  echo 'Repairing the package system...'
+  kx_dev_root dpkg --configure -a
+  kx_dev_ensure_sources
+  kx_dev_root apt-get update || { echo 'Update failed. Check the network, and that the date and time are correct.' >&2; return 1; }
+  kx_dev_root apt-get -o DPkg::Lock::Timeout=120 -f install
+  echo 'Repair finished.'
 }
 
 kx_dev_package_installed() {
@@ -149,7 +205,8 @@ kx_dev_confirm() {
 
 kx_dev_apt_prefix() {
   if (( EUID == 0 )); then printf 'apt-get'
-  elif command -v sudo >/dev/null 2>&1; then printf 'sudo apt-get'
+  elif command -v sudo >/dev/null 2>&1 && sudo -v; then printf 'sudo apt-get'
+  elif command -v pkexec >/dev/null 2>&1; then printf 'pkexec apt-get'
   else echo 'Installation requires root or sudo.' >&2; return 1; fi
 }
 
@@ -212,6 +269,10 @@ kx_dev_verify_profile() {
     podman) commands=(podman);;
     pipx) commands=(pipx);;
     pnpm) commands=(corepack);;
+    postgresql) commands=(psql);;
+    mariadb) commands=(mariadb);;
+    redis) commands=(redis-cli);;
+    sqlite) commands=(sqlite3);;
   esac
   for command in "${commands[@]}"; do
     command -v "$command" >/dev/null 2>&1 || { echo "Verification failed: expected command '$command' is not on PATH." >&2; return 1; }
@@ -229,7 +290,8 @@ kx_dev_describe() {
     php) echo 'PHP CLI and Composer';; cpp) echo 'C/C++ compiler and build tools';; rust) echo 'Rust and Cargo';;
     go) echo 'Go toolchain';; react-native) echo 'Node.js base; project-local CLI';; android) echo 'Debian Android SDK and platform tools';;
     docker) echo 'Docker Engine from Debian';; terminal-tools) echo 'tmux, fzf, ripgrep, jq, btop and more';; editors) echo 'Neovim and Vim';;
-    github-cli) echo 'GitHub CLI';; podman) echo 'Alternative container runtime';; pipx) echo 'Python app installer';; pnpm) echo 'Corepack, pnpm on demand';;
+    github-cli) echo 'GitHub CLI';; podman) echo 'Alternative container runtime';; pipx) echo 'Python app installer';; pnpm) echo 'Corepack, pnpm on demand';; postgresql) echo 'PostgreSQL database server';;
+    mariadb) echo 'MariaDB (MySQL compatible) server';; redis) echo 'Redis in-memory store';; sqlite) echo 'SQLite command-line database';;
   esac
 }
 
@@ -309,20 +371,22 @@ kx_dev_install() {
     else echo "The $profile environment is already installed; nothing to do."; fi
     return 0
   fi
-  kx_dev_check_network
-  kx_dev_check_disk "$profile"
+  kx_dev_check_network || echo 'Continuing: APT may still work through a proxy or another mirror.'
+  kx_dev_ensure_sources
   kx_dev_refresh_lists
   kx_dev_check_packages "${missing[@]}"
   printf 'Selected environment: %s\nPackages to install: %s\n' "$profile" "${missing[*]}"
-  echo 'Disk requirement above is a conservative profile estimate; APT simulation below includes resolved dependencies.'
   kx_dev_simulate install "${missing[@]}"
+  kx_dev_check_disk "${missing[@]}"
   if (( dry_run )); then echo 'Dry run complete; no packages were installed.'; return 0; fi
   kx_dev_confirm "Install only the $profile environment?" || { echo 'Cancelled; no packages were installed.'; return 0; }
   command_line="$(kx_dev_apt_prefix)"
   echo "Install log: $log_file"
   # Word splitting is intentional for the fixed privilege prefix; package names are manifest tokens.
   # shellcheck disable=SC2086
-  if ! $command_line install --no-install-recommends "${missing[@]}"; then
+  if ! $command_line -y -o DPkg::Lock::Timeout=120 install --no-install-recommends "${missing[@]}" &&
+     ! { echo 'Refreshing package lists and retrying once...'; $command_line update &&
+         $command_line -y -o DPkg::Lock::Timeout=120 install --no-install-recommends "${missing[@]}"; }; then
     echo "APT failed while installing $profile. Review $log_file." >&2; return 1
   fi
   for package in "${missing[@]}"; do
@@ -393,11 +457,12 @@ kx_dev_menu() {
       kx_dev_profile_installed "$name" && action='*'
       printf '%3d. [%s] %-16s %s\n' "$((i + 1))" "$action" "$name" "$(kx_dev_describe "$name")"
     done
-    printf '\n[*] installed   number = install, r<number> = remove, q = quit\nSelect: ' > /dev/tty
+    printf '\n[*] installed   number = install, r<number> = remove, f = fix installs, q = quit\nSelect: ' > /dev/tty
     IFS= read -r choice < /dev/tty || return 0
     action=install
     [[ "$choice" == r* ]] && { action=remove; choice="${choice#r}"; }
     [[ "$choice" == q ]] && return 0
+    [[ "$choice" == f ]] && { bash "$KX_DEV_DIR/kernelx-dev" repair || true; continue; }
     number=0
     [[ "$choice" =~ ^[0-9]{1,3}$ ]] && number=$((10#$choice))
     if (( number < 1 || number > ${#names[@]} )); then echo "Choose 1 to ${#names[@]}, r<number> or q."; continue; fi
