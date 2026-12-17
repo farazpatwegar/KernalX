@@ -46,8 +46,19 @@ xfce4-screenshooter
 xfce4-taskmanager
 papirus-icon-theme
 fonts-jetbrains-mono
-greybird-gtk-theme
 plymouth
 plymouth-themes
+# Status bar and fonts used by the KernelX layout.
+xfce4-genmon-plugin
+fonts-inter
+fonts-noto-color-emoji
+# Virtual machine integration (UTM/QEMU): resizing and shared clipboard.
+spice-vdagent
+qemu-guest-agent
+# Archives and default-application handling.
+xarchiver
+thunar-archive-plugin
+xdg-utils
+xdg-user-dirs
 # Default ARM64 browser from Debian Trixie.
 firefox-esr

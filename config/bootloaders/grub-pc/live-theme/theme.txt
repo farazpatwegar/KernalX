@@ -1,9 +1,9 @@
 desktop-image: "../splash.png"
 title-text: "KernelX OS"
-title-color: "#88c0d0"
+title-color: "#c6f24e"
 title-font: "DejaVu Sans Regular 18"
-message-color: "#eceff4"
-message-bg-color: "#2e3440"
+message-color: "#e6e9ef"
+message-bg-color: "#14171d"
 message-font: "DejaVu Sans Regular 14"
 terminal-font: "DejaVu Sans Mono Regular 14"
 + boot_menu {
@@ -11,8 +11,8 @@ terminal-font: "DejaVu Sans Mono Regular 14"
   width = 76%
   top = 38%
   height = 48%
-  item_color = "#d8dee9"
-  selected_item_color = "#88c0d0"
+  item_color = "#8b94a7"
+  selected_item_color = "#c6f24e"
   item_font = "DejaVu Sans Regular 16"
   selected_item_font = "DejaVu Sans Bold 16"
   item_height = 30

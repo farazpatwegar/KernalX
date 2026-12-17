@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
- <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#202633"/><stop offset="1" stop-color="#2e3440"/></linearGradient></defs>
+ <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0b0d11"/><stop offset="1" stop-color="#14171d"/></linearGradient></defs>
  <rect width="800" height="600" fill="url(#bg)"/>
- <g transform="translate(330 145)" fill="none" stroke="#88c0d0" stroke-width="15" stroke-linejoin="round">
+ <g transform="translate(330 145)" fill="none" stroke="#c6f24e" stroke-width="15" stroke-linejoin="round">
   <path d="M10 15h115v110H10z"/><path d="M36 43v55l58-55v55"/><path d="M36 70h57"/>
  </g>
- <text x="400" y="330" text-anchor="middle" fill="#eceff4" font-family="DejaVu Sans,sans-serif" font-size="38" font-weight="600">KernelX OS</text>
- <text x="400" y="370" text-anchor="middle" fill="#aeb9ca" font-family="DejaVu Sans,sans-serif" font-size="17" letter-spacing="3">KERNELX OS · ARM64</text>
+ <text x="400" y="330" text-anchor="middle" fill="#e6e9ef" font-family="DejaVu Sans,sans-serif" font-size="38" font-weight="600">KernelX OS</text>
+ <text x="400" y="370" text-anchor="middle" fill="#8b94a7" font-family="DejaVu Sans,sans-serif" font-size="17" letter-spacing="3">KERNELX OS · ARM64</text>
 </svg>

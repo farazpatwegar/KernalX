@@ -1,0 +1,10 @@
+active_text_color=#e6e9ef
+inactive_text_color=#5c6576
+title_alignment=left
+button_offset=4
+button_spacing=0
+full_width_title=true
+title_horizontal_offset=8
+shadow_delta_height=2
+shadow_delta_width=0
+shadow_opacity=55

@@ -1,0 +1,79 @@
+#!/usr/bin/python3
+"""kx: the KernelX developer command."""
+import os
+import sys
+
+sys.path.insert(0, os.environ.get("KERNELX_LIB") or "/usr/local/lib/kernelx")
+import kxcore  # noqa: E402
+
+LIME, DIM, BOLD, OFF = ("\033[38;5;191m", "\033[2m", "\033[1m", "\033[0m") if sys.stdout.isatty() else ("",) * 4
+HELP = f"""{BOLD}kx{OFF} - KernelX developer command
+
+  kx info                      system summary
+  kx new <template> <name>     create a project in ~/Projects
+  kx projects                  list projects
+  kx env [args]                developer environments (kernelx-dev)
+  kx wall [list|next|<name>]   wallpaper
+  kx hub [page]                open KernelX Hub
+  kx search                    open the command palette
+  kx update                    update the system
+
+templates: {', '.join(kxcore.TEMPLATES)}"""
+
+
+def info():
+    used_m, total_m = kxcore.memory()
+    used_d, total_d = kxcore.disk()
+    with open("/proc/uptime") as handle:
+        minutes = int(float(handle.read().split()[0])) // 60
+    rows = [("os", kxcore.os_name()), ("kernel", os.uname().release), ("arch", os.uname().machine),
+            ("uptime", f"{minutes // 60}h {minutes % 60}m"), ("memory", f"{used_m:.1f} / {total_m:.1f} GB"),
+            ("disk", f"{used_d:.0f} / {total_d:.0f} GB"), ("ip", kxcore.ip_address())]
+    if kxcore.is_live():
+        rows.append(("session", "live (changes are lost on reboot)"))
+    print(f"\n  {BOLD}kernel{LIME}x{OFF}\n")
+    for key, value in rows:
+        print(f"  {LIME}{key:<9}{OFF}{value}")
+    print()
+
+
+def main(argv):
+    command, rest = (argv[0], argv[1:]) if argv else ("help", [])
+    if command in ("help", "-h", "--help"):
+        print(HELP)
+    elif command == "info":
+        info()
+    elif command == "new":
+        if len(rest) != 2:
+            print(f"usage: kx new <template> <name>\ntemplates: {', '.join(kxcore.TEMPLATES)}", file=sys.stderr)
+            return 2
+        try:
+            path = kxcore.create_project(*rest)
+        except (ValueError, OSError) as error:
+            print(f"kx: {error}", file=sys.stderr)
+            return 1
+        print(f"Created {path}\n  {DIM}cd {path} && {kxcore.TEMPLATES[rest[0]]['run']}{OFF}")
+    elif command == "projects":
+        for path in kxcore.projects():
+            print(f"{path.name:<28}{DIM}{kxcore.git_branch(path) or '-':<14}{path}{OFF}")
+    elif command == "env":
+        os.execvp("kernelx-dev", ["kernelx-dev", *rest])
+    elif command == "wall":
+        os.execvp("kernelx-wallpaper", ["kernelx-wallpaper", *rest])
+    elif command == "hub":
+        os.execvp("kernelx-hub", ["kernelx-hub", *rest])
+    elif command == "search":
+        os.execvp("kernelx-palette", ["kernelx-palette"])
+    elif command == "update":
+        return os.system("sudo apt-get update && sudo apt-get full-upgrade") >> 8
+    else:
+        print(f"kx: unknown command '{command}'\n\n{HELP}", file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except OSError as error:
+        sys.exit(f"kx: {error}")

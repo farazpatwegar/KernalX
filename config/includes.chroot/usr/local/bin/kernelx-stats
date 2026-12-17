@@ -1,0 +1,34 @@
+#!/usr/bin/python3
+"""One line of CPU, memory, disk and network for the status bar (xfce4-genmon)."""
+import os
+import sys
+import time
+
+sys.path.insert(0, os.environ.get("KERNELX_LIB") or "/usr/local/lib/kernelx")
+import kxcore  # noqa: E402
+
+DIM, VOLT = "#8b94a7", "#c6f24e"
+
+
+if sys.argv[1:] == ["hint"]:
+    print(f"<txt><span foreground='{VOLT}'>⌕</span>  Search  <span foreground='{DIM}'>Super+Space</span></txt>")
+    print("<txtclick>kernelx-palette</txtclick>")
+    print("<tool>Command palette</tool>")
+    sys.exit(0)
+
+
+def chip(name, value):
+    return f"<span foreground='{DIM}'>{name}</span> {value}"
+
+
+before = kxcore.cpu_times()
+time.sleep(0.25)
+cpu = kxcore.cpu_percent(before, kxcore.cpu_times())
+used_m, total_m = kxcore.memory()
+used_d, total_d = kxcore.disk()
+address = kxcore.ip_address()
+parts = [chip("cpu", f"{cpu:>2}%"), chip("mem", f"{used_m:.1f}G"), chip("disk", f"{100 * used_d / total_d:.0f}%"),
+         f"<span foreground='{VOLT}'>●</span> {address}" if address != "offline" else f"<span foreground='{DIM}'>○ offline</span>"]
+print(f"<txt>{'   '.join(parts)}</txt>")
+print("<txtclick>kernelx-hub overview</txtclick>")
+print(f"<tool>Memory {used_m:.1f} of {total_m:.1f} GB\nDisk {used_d:.0f} of {total_d:.0f} GB\nClick for KernelX Hub</tool>")

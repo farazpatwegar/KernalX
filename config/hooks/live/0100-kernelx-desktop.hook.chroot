@@ -1,11 +1,14 @@
 #!/bin/sh
 set -eu
 # Configure offline enablement inside the target filesystem; no host service is changed.
-mkdir -p /usr/share/themes/KernelX-Nord/xfwm4
-cp -a /usr/share/themes/Greybird-dark/xfwm4/. /usr/share/themes/KernelX-Nord/xfwm4/
 systemctl --root=/ set-default graphical.target
 systemctl --root=/ enable lightdm.service
 systemctl --root=/ enable NetworkManager.service
 # Firewall on by default: deny incoming, allow outgoing (ufw's defaults).
 sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
 systemctl --root=/ enable ufw.service
+systemctl --root=/ enable kernelx-installed-cleanup.service
+# Keep KernelX identity across base-files upgrades: Debian's copy goes to a side file.
+if ! dpkg-divert --list /usr/lib/os-release | grep -q .; then
+  dpkg-divert --local --no-rename --divert /usr/lib/os-release.debian --add /usr/lib/os-release
+fi

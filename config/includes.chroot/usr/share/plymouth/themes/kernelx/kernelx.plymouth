@@ -1,6 +1,6 @@
 [Plymouth Theme]
-Name=KernelX Nord
-Description=KernelX Nord Dark boot splash
+Name=KernelX
+Description=KernelX boot splash
 ModuleName=script
 [script]
 ImageDir=/usr/share/plymouth/themes/kernelx

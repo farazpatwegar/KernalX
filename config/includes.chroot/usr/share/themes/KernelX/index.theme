@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=KernelX
+Comment=KernelX graphite and volt
+
+[X-GNOME-Metatheme]
+GtkTheme=KernelX
+MetacityTheme=KernelX
+IconTheme=Papirus-Dark

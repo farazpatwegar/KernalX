@@ -1,0 +1,203 @@
+#!/usr/bin/python3
+"""KernelX command palette (Super+Space): apps, actions, projects, maths and shell commands."""
+import ast
+import operator
+import os
+import subprocess
+import sys
+
+sys.path.insert(0, os.environ.get("KERNELX_LIB") or "/usr/local/lib/kernelx")
+import kxcore  # noqa: E402
+import kxui  # noqa: E402
+from kxui import label, styled, vbox  # noqa: E402
+
+from gi.repository import Gdk, Gio, GLib, Gtk  # noqa: E402
+
+OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv,
+       ast.FloorDiv: operator.floordiv, ast.Mod: operator.mod, ast.Pow: operator.pow,
+       ast.USub: operator.neg, ast.UAdd: operator.pos}
+
+
+def calculate(text):
+    """Value of a plain arithmetic expression, or None. No names, calls or huge powers."""
+    def walk(node):
+        if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+            return node.value
+        if isinstance(node, ast.BinOp) and type(node.op) in OPS:
+            left, right = walk(node.left), walk(node.right)
+            if isinstance(node.op, ast.Pow) and (abs(right) > 100 or abs(left) > 10**6):
+                raise ValueError("too large")
+            value = OPS[type(node.op)](left, right)
+            if abs(value) > 10**300:
+                raise ValueError("too large")
+            return value
+        if isinstance(node, ast.UnaryOp) and type(node.op) in OPS:
+            return OPS[type(node.op)](walk(node.operand))
+        raise ValueError("not arithmetic")
+
+    if len(text) > 100 or not any(c in "+-*/%" for c in text):
+        return None
+    try:
+        return walk(ast.parse(text, mode="eval").body)
+    except (SyntaxError, ValueError, ArithmeticError, TypeError, RecursionError):
+        return None
+
+
+class Item:
+    def __init__(self, title, detail, icon, run, keywords=""):
+        self.title, self.detail, self.icon, self.run = title, detail, icon, run
+        self.haystack = f"{title} {detail} {keywords}".lower()
+
+    def score(self, words):
+        """Lower is better; None means no match."""
+        if not all(word in self.haystack for word in words):
+            return None
+        title = self.title.lower()
+        return 0 if title.startswith(words[0]) else 1 if words[0] in title else 2
+
+
+def spawn(*argv):
+    def run():
+        subprocess.Popen(list(argv), start_new_session=True)
+    return run
+
+
+def items():
+    found = [
+        Item("Terminal", "Open a new shell", "utilities-terminal", spawn(*kxcore.terminal_command()), "console shell"),
+        Item("KernelX Hub", "Overview, environments, projects", "kernelx", spawn("kernelx-hub", "overview"), "settings control"),
+        Item("New project", "Create from a template", "folder-new", spawn("kernelx-hub", "projects"), "create"),
+        Item("Install environment", "Languages, databases, containers", "kernelx-dev", spawn("kernelx-hub", "environments"), "dev sdk"),
+        Item("Change wallpaper", "Pick a KernelX wallpaper", "preferences-desktop-wallpaper", spawn("kernelx-hub", "appearance"), "theme background"),
+        Item("Next wallpaper", "Cycle wallpapers", "preferences-desktop-wallpaper", spawn("kernelx-wallpaper", "next")),
+        Item("Update system", "apt update and full upgrade", "system-software-update",
+             spawn(*kxcore.terminal_command("sudo apt-get update && sudo apt-get full-upgrade", title="System update", hold=True))),
+        Item("Lock screen", "Lock this session", "system-lock-screen", spawn("xflock4")),
+        Item("Log out / Power off", "Session actions", "system-log-out", spawn("xfce4-session-logout"), "shutdown restart reboot suspend"),
+    ]
+    for path in kxcore.projects()[:30]:
+        branch = kxcore.git_branch(path)
+        found.append(Item(path.name, f"Project · {branch or 'folder'}", "folder",
+                          spawn(*kxcore.terminal_command(cwd=path, title=path.name)), "open project"))
+    for app in sorted(Gio.AppInfo.get_all(), key=lambda a: a.get_display_name().lower()):
+        if app.should_show() and not (app.get_id() or "").startswith("kernelx"):
+            found.append(Item(app.get_display_name(), app.get_description() or "Application", app.get_icon(),
+                              lambda a=app: a.launch([], None)))
+    return found
+
+
+class Palette(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="KernelX Palette", decorated=False, skip_taskbar_hint=True, resizable=False)
+        kxui.install_css()
+        styled(self, "kx-window", "kx-palette")
+        self.set_default_size(640, -1)
+        self.set_keep_above(True)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_type_hint(Gdk.WindowTypeHint.DIALOG)
+        self.items = items()
+
+        box = vbox(0)
+        self.add(box)
+        self.entry = Gtk.Entry(placeholder_text="Search apps, projects, actions…   > runs a command")
+        self.entry.connect("changed", lambda *_: self.refill())
+        self.entry.connect("activate", lambda *_: self.activate_row(self.list.get_selected_row()))
+        box.pack_start(self.entry, False, False, 0)
+        self.scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, margin_top=8, margin_bottom=8)
+        self.scroll.set_size_request(640, 372)
+        self.list = Gtk.ListBox()
+        self.list.connect("row-activated", lambda _, row: self.activate_row(row))
+        self.scroll.add(self.list)
+        box.pack_start(self.scroll, True, True, 0)
+        box.pack_start(label("↑↓ select    ↵ run    esc close", "kx-hint"), False, False, 0)
+        self.connect("key-press-event", self.on_key)
+        self.connect("focus-out-event", lambda *_: Gtk.main_quit())
+        self.refill()
+
+    def matches(self, text):
+        text = text.strip()
+        if text.startswith(">"):
+            command = text[1:].strip()
+            if not command:
+                return []
+            return [Item(command, "Run in a terminal", "utilities-terminal",
+                         spawn(*kxcore.terminal_command(command, title=command, hold=True)))]
+        words = text.lower().split()
+        if not words:
+            return self.items[:30]
+        ranked = sorted(((item.score(words), index, item) for index, item in enumerate(self.items)
+                         if item.score(words) is not None), key=lambda entry: entry[:2])
+        result = [item for _, _, item in ranked][:30]
+        value = calculate(text)
+        if value is not None:
+            shown = f"{value:.10g}" if isinstance(value, float) else str(value)
+            result.insert(0, Item(f"= {shown}", "Press Enter to copy", "accessories-calculator",
+                                  lambda: self.copy(shown)))
+        return result
+
+    def copy(self, text):
+        clipboard = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD)
+        clipboard.set_text(text, -1)
+        clipboard.store()
+
+    def refill(self):
+        for row in self.list.get_children():
+            row.destroy()
+        for item in self.matches(self.entry.get_text()):
+            row = Gtk.ListBoxRow()
+            row.item = item
+            line = Gtk.Box(spacing=12)
+            image = (Gtk.Image.new_from_icon_name(item.icon, Gtk.IconSize.DND) if isinstance(item.icon, str)
+                     else Gtk.Image.new_from_gicon(item.icon, Gtk.IconSize.DND) if item.icon
+                     else Gtk.Image.new_from_icon_name("application-x-executable", Gtk.IconSize.DND))
+            image.set_pixel_size(26)
+            line.pack_start(image, False, False, 0)
+            line.pack_start(label(item.title, ellipsize=True), False, False, 0)
+            line.pack_end(label(item.detail, "kx-muted", ellipsize=True, max_width_chars=38, xalign=1), False, False, 0)
+            row.add(line)
+            self.list.add(row)
+        self.list.show_all()
+        first = self.list.get_row_at_index(0)
+        if first:
+            self.list.select_row(first)
+        self.scroll.get_vadjustment().set_value(0)
+
+    def move(self, step):
+        rows = self.list.get_children()
+        if not rows:
+            return
+        current = self.list.get_selected_row()
+        index = (current.get_index() + step) % len(rows) if current else 0
+        self.list.select_row(rows[index])
+        adjustment = self.scroll.get_vadjustment()
+        area = rows[index].get_allocation()
+        adjustment.clamp_page(area.y, area.y + area.height)
+
+    def on_key(self, _window, event):
+        if event.keyval == Gdk.KEY_Escape:
+            Gtk.main_quit()
+        elif event.keyval in (Gdk.KEY_Down, Gdk.KEY_Tab):
+            self.move(1)
+        elif event.keyval in (Gdk.KEY_Up, Gdk.KEY_ISO_Left_Tab):
+            self.move(-1)
+        else:
+            return False
+        return True
+
+    def activate_row(self, row):
+        if not row:
+            return
+        try:
+            row.item.run()
+        except (OSError, GLib.Error) as error:
+            self.entry.set_text("")
+            self.entry.set_placeholder_text(f"Could not run: {error}")
+            return
+        Gtk.main_quit()
+
+
+if __name__ == "__main__":
+    window = Palette()
+    window.show_all()
+    window.present()
+    Gtk.main()

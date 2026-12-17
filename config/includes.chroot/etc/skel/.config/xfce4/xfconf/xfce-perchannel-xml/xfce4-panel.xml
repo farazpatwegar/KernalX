@@ -3,58 +3,87 @@
   <property name="configver" type="int" value="2"/>
   <property name="panels" type="array">
     <value type="int" value="1"/>
+    <value type="int" value="2"/>
     <property name="dark-mode" type="bool" value="true"/>
+    <!-- Status bar: full width along the bottom. -->
     <property name="panel-1" type="empty">
       <property name="position" type="string" value="p=10;x=0;y=0"/>
       <property name="position-locked" type="bool" value="true"/>
       <property name="length" type="uint" value="100"/>
-      <property name="size" type="uint" value="48"/>
-      <property name="icon-size" type="uint" value="24"/>
-      <property name="background-style" type="uint" value="0"/>
-      <property name="plugin-ids" type="array">
-        <value type="int" value="1"/><value type="int" value="2"/><value type="int" value="3"/>
-        <value type="int" value="4"/><value type="int" value="5"/><value type="int" value="6"/>
-        <value type="int" value="7"/>
-      </property>
+      <property name="size" type="uint" value="30"/>
+      <property name="icon-size" type="uint" value="16"/>
+      <property name="plugin-ids" type="array"><value type="int" value="1"/><value type="int" value="2"/><value type="int" value="3"/><value type="int" value="4"/><value type="int" value="5"/><value type="int" value="6"/><value type="int" value="7"/><value type="int" value="8"/><value type="int" value="9"/><value type="int" value="10"/><value type="int" value="11"/></property>
+    </property>
+    <!-- Dock: floats at the middle of the left edge and grows with open apps. -->
+    <property name="panel-2" type="empty">
+      <property name="position" type="string" value="p=7;x=0;y=0"/>
+      <property name="position-locked" type="bool" value="true"/>
+      <property name="mode" type="uint" value="1"/>
+      <property name="length" type="uint" value="1"/>
+      <property name="size" type="uint" value="52"/>
+      <property name="icon-size" type="uint" value="30"/>
+      <property name="plugin-ids" type="array"><value type="int" value="20"/></property>
     </property>
   </property>
   <property name="plugins" type="empty">
     <property name="plugin-1" type="string" value="whiskermenu">
-      <property name="button-title" type="string" value="KernelX"/>
+      <property name="button-title" type="string" value="kernelx"/>
       <property name="button-icon" type="string" value="kernelx"/>
-      <property name="show-button-title" type="bool" value="false"/>
-      <property name="menu-width" type="int" value="520"/>
-      <property name="menu-height" type="int" value="560"/>
-      <property name="menu-opacity" type="int" value="96"/>
-      <property name="favorites" type="array">
-        <value type="string" value="firefox-esr.desktop"/>
-        <value type="string" value="thunar.desktop"/>
-        <value type="string" value="xfce4-terminal.desktop"/>
-        <value type="string" value="org.xfce.mousepad.desktop"/>
-        <value type="string" value="kernelx-dev.desktop"/>
-        <value type="string" value="kernelx-setup.desktop"/>
-        <value type="string" value="kernelx-wallpapers.desktop"/>
-      </property>
+      <property name="show-button-title" type="bool" value="true"/>
+      <property name="menu-width" type="int" value="540"/>
+      <property name="menu-height" type="int" value="580"/>
+      <property name="menu-opacity" type="int" value="98"/>
+      <property name="favorites" type="array"><value type="string" value="firefox-esr.desktop"/><value type="string" value="thunar.desktop"/><value type="string" value="xfce4-terminal.desktop"/><value type="string" value="org.xfce.mousepad.desktop"/><value type="string" value="kernelx-hub.desktop"/><value type="string" value="kernelx-palette.desktop"/></property>
     </property>
-    <property name="plugin-2" type="string" value="docklike"/>
+    <property name="plugin-2" type="string" value="pager">
+      <property name="rows" type="uint" value="1"/>
+      <property name="miniature-view" type="bool" value="false"/>
+      <property name="numbering" type="bool" value="false"/>
+    </property>
     <property name="plugin-3" type="string" value="separator">
+      <property name="expand" type="bool" value="false"/>
+      <property name="style" type="uint" value="0"/>
+    </property>
+    <property name="plugin-4" type="string" value="genmon">
+      <property name="command" type="string" value="/usr/local/bin/kernelx-stats"/>
+      <property name="use-label" type="bool" value="false"/>
+      <property name="update-period" type="int" value="3000"/>
+      <property name="font" type="string" value="JetBrains Mono 9"/>
+      <property name="enable-single-row" type="bool" value="true"/>
+    </property>
+    <property name="plugin-5" type="string" value="separator">
       <property name="expand" type="bool" value="true"/>
       <property name="style" type="uint" value="0"/>
     </property>
-    <property name="plugin-4" type="string" value="systray">
-      <property name="square-icons" type="bool" value="true"/>
+    <property name="plugin-6" type="string" value="genmon">
+      <property name="command" type="string" value="/usr/local/bin/kernelx-stats hint"/>
+      <property name="use-label" type="bool" value="false"/>
+      <property name="update-period" type="int" value="3600000"/>
+      <property name="font" type="string" value="JetBrains Mono 9"/>
+      <property name="enable-single-row" type="bool" value="true"/>
     </property>
-    <property name="plugin-5" type="string" value="pulseaudio">
+    <property name="plugin-7" type="string" value="separator">
+      <property name="expand" type="bool" value="true"/>
+      <property name="style" type="uint" value="0"/>
+    </property>
+    <property name="plugin-8" type="string" value="systray">
+      <property name="square-icons" type="bool" value="true"/>
+      <property name="icon-size" type="int" value="16"/>
+    </property>
+    <property name="plugin-9" type="string" value="pulseaudio">
       <property name="enable-keyboard-shortcuts" type="bool" value="true"/>
     </property>
-    <property name="plugin-6" type="string" value="clock">
+    <property name="plugin-10" type="string" value="clock">
       <property name="mode" type="uint" value="2"/>
       <property name="digital-layout" type="uint" value="3"/>
-      <property name="digital-time-format" type="string" value="%R%n%a %d %b"/>
-      <property name="digital-format" type="string" value="%R%n%a %d %b"/>
+      <property name="digital-time-format" type="string" value="%a %d %b  %R"/>
+      <property name="digital-format" type="string" value="%a %d %b  %R"/>
       <property name="digital-time-font" type="string" value="JetBrains Mono 9"/>
       <property name="tooltip-format" type="string" value="%A %d %B %Y"/>
     </property>
-    <property name="plugin-7" type="string" value="showdesktop"/>
+    <property name="plugin-11" type="string" value="showdesktop">
+    </property>
+    <property name="plugin-20" type="string" value="docklike">
+    </property>
   </property>
 </channel>

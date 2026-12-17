@@ -4,11 +4,11 @@ KernelX OS is a lightweight, developer-friendly Debian desktop for ARM64 UEFI co
 
 ![KernelX desktop](docs/images/desktop.png)
 
-![Start menu](docs/images/start-menu.png)
+![Command palette](docs/images/command-palette.png)
 
-![Developer Manager](docs/images/developer-manager.png)
+![KernelX Hub environments](docs/images/hub-environments.png)
 
-*Preview rendered from this repo's configuration on Xfce 4.18 in a virtual display; verify the final look on the Trixie image.*
+*Preview rendered from this repo's configuration on Xfce 4.18 in a virtual display, with stock launchers standing in for the docklike dock; verify the final look on the Trixie image.*
 
 ## Quick start
 
@@ -36,13 +36,15 @@ sudo ./scripts/write-usb.sh output/KernelX-OS-1.0.0-arm64.iso /dev/sdX
 
 ## Features
 
-- Xfce desktop on X11 with one bottom taskbar: searchable start menu, pinned and running apps, tray, clock, show-desktop.
-- Six original wallpapers (switch with **Next Wallpaper** or `kernelx-wallpaper <name>`).
-- Nord dark theme, Papirus icons and KernelX app icons.
+- **Graphite & Volt** identity: own GTK theme, window decorations, logo, boot artwork and six original wallpapers.
+- Developer layout on Xfce/X11: a floating dock on the left and a status bar with workspaces, live CPU/memory/disk/IP, search, tray and clock.
+- **Command palette** (`Super+Space`): apps, projects, actions, arithmetic, and `> command` to run in a terminal.
+- **KernelX Hub** (`Super+H`): system overview, environments, projects, appearance, firewall, updates, Git identity and SSH key.
+- **`kx`** command: `kx info`, `kx new <template> <name>` (Python, Node, web, C, Go, Rust, shell), `kx projects`, `kx env`, `kx wall`.
 - HiDPI auto-detection on first login; change any time with `kernelx-display 1|2`.
-- **KernelX Setup** for updates, time zone, firewall and developer tools.
-- Graphical **Developer Manager** (`Super+D`) to install or remove 16 environments.
-- Shortcuts: `Super` start menu, `Super+E` files, `Super+D` developer manager, `Ctrl+Shift+Esc` task manager, `Print` screenshot.
+- Install or remove 20 optional environments from the Hub (`Super+D`).
+- Shortcuts: `Super+Space` palette, `Super+A` start menu, `Super+Return` terminal, `Super+E` files, `Super+H` Hub, `Super+D` environments, `Ctrl+Shift+Esc` task manager, `Print` screenshot.
+- UTM/QEMU guest tools for screen resizing and shared clipboard.
 - Firefox ESR, Thunar, terminal, text editor, image viewer, screenshot tool and task manager.
 - NetworkManager for networking and PipeWire for audio.
 - KernelX visual identity across the desktop, login, boot menu, and splash configuration.

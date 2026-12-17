@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=KernelX Developer Manager
-Comment=Install optional development environments when you need them
-Exec=kernelx-dev-manager
-Icon=kernelx-dev
-Terminal=false
-Categories=System;Development;
-StartupWMClass=kernelx-dev-manager

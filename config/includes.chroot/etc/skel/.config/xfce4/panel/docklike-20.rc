@@ -1,0 +1,5 @@
+[user]
+pinned=/usr/share/applications/xfce4-terminal.desktop;/usr/share/applications/thunar.desktop;/usr/share/applications/firefox-esr.desktop;/usr/share/applications/org.xfce.mousepad.desktop;/usr/share/applications/kernelx-hub.desktop;
+indicatorStyle=1
+forceIconSize=true
+iconSize=30

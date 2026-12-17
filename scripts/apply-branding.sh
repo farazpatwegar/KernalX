@@ -6,8 +6,8 @@ mkdir -p "$ROOT_DIR/logs" "$ROOT_DIR/config/includes.chroot/usr/share/background
 exec > >(tee -a "$log") 2>&1
 install -m 0644 "$ROOT_DIR/branding/assets/kernelx-mark.png" "$ROOT_DIR/config/includes.chroot/usr/share/icons/hicolor/512x512/apps/kernelx.png"
 install -m 0644 "$ROOT_DIR/branding/assets/kernelx-mark.svg" "$ROOT_DIR/config/includes.chroot/usr/share/icons/hicolor/scalable/apps/kernelx.svg"
-install -m 0644 "$ROOT_DIR/branding/assets/kernelx-nord-wallpaper.png" "$ROOT_DIR/config/includes.chroot/usr/share/backgrounds/kernelx-nord.png"
-install -m 0644 "$ROOT_DIR/branding/assets/kernelx-nord-wallpaper.png" "$ROOT_DIR/config/bootloaders/grub-pc/splash.png"
+install -m 0644 "$ROOT_DIR/branding/assets/kernelx-default-wallpaper.png" "$ROOT_DIR/config/includes.chroot/usr/share/backgrounds/kernelx-default.png"
+install -m 0644 "$ROOT_DIR/branding/assets/kernelx-default-wallpaper.png" "$ROOT_DIR/config/bootloaders/grub-pc/splash.png"
 install -m 0644 "$ROOT_DIR/branding/assets/kernelx-mark.png" "$ROOT_DIR/config/includes.chroot/usr/share/plymouth/themes/kernelx/kernelx-mark.png"
 if [[ "$EUID" -eq 0 || -w "$ROOT_DIR/config/includes.installer" ]]; then
   mkdir -p "$ROOT_DIR/config/includes.installer/usr/share/graphics"

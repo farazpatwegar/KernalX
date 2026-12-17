@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=KernelX Setup
-Comment=Updates, time zone, firewall and developer tools
-Exec=xfce4-terminal --title="KernelX Setup" --command=kernelx-setup
-Icon=kernelx-setup
-Terminal=false
-Categories=System;Settings;

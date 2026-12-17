@@ -1,135 +1,110 @@
 #!/usr/bin/env python3
-"""Regenerate the original KernelX wallpapers (needs python3-numpy, python3-pil)."""
-from pathlib import Path
-import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+"""Generate the original KernelX wallpapers (deterministic, no third-party art)."""
+import math
+import pathlib
+import random
 
-W, H = 3840, 2160
-ROOT = Path(__file__).resolve().parent.parent
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "config/includes.chroot/usr/share/backgrounds/kernelx"
-rng = np.random.default_rng(7)
-X, Y = np.meshgrid(np.linspace(0, 1, W, dtype=np.float32), np.linspace(0, 1, H, dtype=np.float32))
+W, H = 2560, 1600
+INK, VOLT, VIOLET, CYAN = (11, 13, 17), (198, 242, 78), (139, 124, 255), (79, 214, 201)
 
 
-def rgb(h):
-    return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], dtype=np.float32)
+def canvas(top=(17, 20, 27), bottom=INK):
+    ramp = Image.new("RGB", (1, H))
+    for y in range(H):
+        t = y / (H - 1)
+        ramp.putpixel((0, y), tuple(round(a + (b - a) * t) for a, b in zip(top, bottom)))
+    return ramp.resize((W, H))
 
 
-def vgrad(*stops):
-    pos = [p for p, _ in stops]
-    cols = np.stack([rgb(c) for _, c in stops])
-    line = np.stack([np.interp(Y[:, 0], pos, cols[:, i]) for i in range(3)], axis=1)
-    return np.repeat(line[:, None, :], W, axis=1).astype(np.float32)
+def glow(img, x, y, radius, colour, strength):
+    layer = Image.new("RGB", (W // 8, H // 8))
+    r = radius // 8
+    ImageDraw.Draw(layer).ellipse([x // 8 - r, y // 8 - r, x // 8 + r, y // 8 + r],
+                                  fill=tuple(round(c * strength) for c in colour))
+    return ImageChops.screen(img, layer.filter(ImageFilter.GaussianBlur(r * 0.6)).resize((W, H), Image.BICUBIC))
 
 
-def blend(img, color, alpha):
-    a = np.clip(alpha, 0, 1)[..., None]
-    return img * (1 - a) + rgb(color) * a
+def horizon():
+    img = glow(canvas(), W // 2, 1000, 700, VIOLET, 0.42)
+    img = glow(img, W // 2, 1040, 300, VOLT, 0.25)
+    d = ImageDraw.Draw(img)
+    base = 1040
+    d.rectangle([0, base, W, H], fill=INK)
+    for i in range(1, 15):
+        y = base + int((i / 14) ** 2 * (H - base))
+        d.line([0, y, W, y], fill=(30 + i * 3, 34 + i * 3, 48 + i * 4), width=2)
+    for i in range(-18, 19):
+        d.line([W // 2 + i * 45, base, W // 2 + i * 420, H], fill=(48, 52, 78), width=2)
+    d.line([0, base, W, base], fill=VOLT, width=3)
+    return img
 
 
-def save(img, name):
-    img = img + rng.normal(0, 1.1, img.shape[:2])[..., None]  # dither: no banding
+def lattice():
+    img = glow(canvas(), 1950, 450, 620, VOLT, 0.16)
+    img = glow(img, 500, 1300, 700, VIOLET, 0.24)
+    d = ImageDraw.Draw(img)
+    rng = random.Random(7)
+    for x in range(40, W, 64):
+        for y in range(40, H, 64):
+            near = max(0, 1 - math.hypot(x - 1900, y - 500) / 900)
+            colour = VOLT if rng.random() < near * 0.16 else (44 + int(50 * near), 50 + int(60 * near), 64)
+            d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=colour)
+    return img
+
+
+def strata():
+    img = glow(canvas((22, 24, 36), INK), 1900, 380, 480, VIOLET, 0.45)
+    d = ImageDraw.Draw(img)
+    for band in range(6):
+        rng = random.Random(band + 11)
+        base, phase = 760 + band * 140, rng.random() * 6
+        points = [(x, base + 90 * math.sin(x / 420 + phase) + 45 * math.sin(x / 170 + phase * 2))
+                  for x in range(0, W + 16, 16)]
+        shade = 34 - band * 4
+        d.polygon(points + [(W, H), (0, H)], fill=(shade, shade + 3, shade + 14))
+        d.line(points, fill=VOLT if band == 2 else (66, 68, 104), width=3 if band == 2 else 2)
+    return img
+
+
+def orbit():
+    img = glow(canvas(), 1800, 800, 500, CYAN, 0.22)
+    d = ImageDraw.Draw(img)
+    rng = random.Random(3)
+    for i in range(1, 11):
+        r = 90 * i
+        start = rng.randrange(360)
+        d.arc([1800 - r, 800 - r, 1800 + r, 800 + r], 0, 360, fill=(34, 40, 52), width=2)
+        d.arc([1800 - r, 800 - r, 1800 + r, 800 + r], start, start + rng.randrange(30, 120),
+              fill=VOLT if i in (3, 7) else (86, 96, 130), width=4)
+    d.ellipse([1770, 770, 1830, 830], fill=VOLT)
+    return img
+
+
+def ember():
+    img = glow(canvas((24, 18, 26), INK), 2100, 1400, 850, (255, 120, 90), 0.45)
+    img = glow(img, 1500, 1600, 700, VIOLET, 0.35)
+    return glow(img, 2300, 1100, 380, (255, 180, 84), 0.22)
+
+
+def void():
+    return glow(canvas((15, 17, 22), INK), 2000, 300, 800, (90, 100, 135), 0.18)
+
+
+WALLS = {"horizon": horizon, "lattice": lattice, "strata": strata, "orbit": orbit, "ember": ember, "void": void}
+
+
+def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    out = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
-    out.save(OUT / f"{name}.jpg", quality=90, optimize=True, progressive=True)
-    print(name)
+    for old in OUT.glob("kernelx-*.jpg"):
+        old.unlink()
+    for name, make in WALLS.items():
+        make().save(OUT / f"kernelx-{name}.jpg", quality=92, optimize=True)
+    horizon().resize((1920, 1200), Image.LANCZOS).save(ROOT / "branding/assets/kernelx-default-wallpaper.png", optimize=True)
 
 
-def aurora():
-    img = vgrad((0, "0b0f19"), (0.6, "162033"), (1, "0d121d"))
-    for color, base, amp, freq, phase, strength in (
-        ("a3be8c", .50, .13, 1.3, .4, .55), ("88c0d0", .42, .10, 1.9, 2.1, .60),
-        ("b48ead", .33, .08, 1.5, 4.0, .45)):
-        curve = base + amp * np.sin(freq * np.pi * X + phase) + .03 * np.sin(7 * X + phase)
-        d = Y - curve
-        glow = np.where(d < 0, np.exp(-(d / .16) ** 2), np.exp(-(d / .025) ** 2))
-        rays = .75 + .25 * np.sin(90 * X + 6 * np.sin(11 * X + phase))
-        img = blend(img, color, glow * rays * strength)
-    stars = (rng.random((H, W)) > .99965) * (1 - Y) * rng.random((H, W))
-    return blend(img, "eceff4", stars)
-
-
-def ridge(base, amp, rough):
-    x = X[0]
-    y = np.full(W, base, dtype=np.float32)
-    for o in range(1, 8):
-        y += amp * (rough ** (o - 1)) * np.sin(x * (2.2 ** o) * 2.1 + rng.random() * 6.28)
-    return y
-
-
-def peaks():
-    img = vgrad((0, "2e3a5c"), (.35, "7b6d93"), (.55, "d08770"), (.68, "ebcb8b"), (1, "ebcb8b"))
-    sun = np.hypot((X - .68) * W / H, Y - .47)
-    img = blend(img, "fbe9c6", np.exp(-(sun / .17) ** 2) * .55)
-    img = blend(img, "fdf3dc", np.clip((.065 - sun) * H, 0, 1))
-    for base, amp, color in ((.60, .055, "8a7392"), (.67, .060, "5e5a80"), (.75, .055, "434c6e"),
-                             (.83, .048, "2e3450"), (.91, .040, "1b2033")):
-        r = ridge(base, amp, .52)[None, :]
-        img = blend(img, color, (Y - r) * H + .5)
-    return img
-
-
-def field(scale):
-    noise = rng.random((scale, scale * 16 // 9)).astype(np.float32)
-    return np.asarray(Image.fromarray(noise, "F").resize((W, H), Image.BICUBIC), dtype=np.float32)
-
-
-def contours():
-    img = vgrad((0, "252b37"), (1, "1b202a"))
-    v = (field(5) + .35 * field(11)) * 14
-    gy, gx = np.gradient(v)
-    dist = np.abs(v - np.round(v)) / (np.hypot(gx, gy) + 1e-6)  # pixels to nearest level
-    img = blend(img, "4c566a", np.clip(2.0 - dist, 0, 1))
-    major = (np.round(v) % 5 == 0)
-    glow = np.exp(-((X - .72) ** 2 + (Y - .4) ** 2) / .09)
-    return blend(img, "88c0d0", np.clip(2.6 - dist, 0, 1) * major * (.25 + .75 * glow))
-
-
-def hexcore():
-    base = np.asarray(Image.fromarray(vgrad((0, "1c2230"), (1, "11151f")).astype(np.uint8)))
-    im = Image.fromarray(base).convert("RGBA")
-    layer = Image.new("RGBA", im.size)
-    d = ImageDraw.Draw(layer)
-    s, cx, cy = 96, W * .5, H * .47
-    for row in range(-1, int(H / (s * 1.5)) + 2):
-        for col in range(-1, int(W / (s * 1.732)) + 2):
-            x = col * s * 1.732 + (row % 2) * s * .866
-            y = row * s * 1.5
-            near = max(0, 1 - np.hypot(x - cx, y - cy) / (W * .42))
-            pts = [(x + (s - 6) * np.cos(np.pi / 3 * k + np.pi / 6), y + (s - 6) * np.sin(np.pi / 3 * k + np.pi / 6)) for k in range(6)]
-            lit = rng.random() < .05 + near * .16
-            fill = (129, 161, 193, int(18 + 80 * near * rng.random())) if lit else None
-            d.polygon(pts, fill=fill, outline=(136, 192, 208, int(14 + 100 * near ** 2)), width=3)
-    glow = layer.filter(ImageFilter.GaussianBlur(14))
-    im.alpha_composite(glow)
-    im.alpha_composite(layer)
-    return np.asarray(im.convert("RGB"), dtype=np.float32)
-
-
-def tides():
-    img = vgrad((0, "d8dee9"), (.55, "a9c4d6"), (1, "81a1c1"))
-    for i, color in enumerate(("8fbcbb", "88c0d0", "81a1c1", "5e81ac", "4c6a94", "3b4f75")):
-        base = .48 + i * .09
-        curve = base + .045 * np.sin(2 * np.pi * X * (1 + i * .17) + i * 1.7) + .015 * np.sin(11 * X + i)
-        d = Y - curve
-        img = blend(img, "20304a", np.exp(-(np.minimum(d, 0) / .02) ** 2) * (d < 0) * .28)
-        img = blend(img, color, d * H + .5)
-    return img
-
-
-def midnight():
-    img = vgrad((0, "0f131c"), (1, "171d2a"))
-    for cx, cy, r, color, a in ((.15, .9, .55, "5e81ac", .50), (.88, .12, .45, "b48ead", .28),
-                                (.62, .72, .35, "88c0d0", .18)):
-        d = np.hypot((X - cx) * W / H, Y - cy)
-        img = blend(img, color, np.exp(-(d / r) ** 2) * a)
-    return img
-
-
-for fn, name in ((aurora, "aurora"), (peaks, "peaks"), (contours, "contours"),
-                 (hexcore, "hexcore"), (tides, "tides"), (midnight, "midnight")):
-    save(fn(), f"kernelx-{name}")
-
-# Default desktop / login / GRUB image (PNG, 1080p keeps GRUB fast).
-default = Image.open(OUT / "kernelx-peaks.jpg").resize((1920, 1080), Image.LANCZOS)
-default.save(ROOT / "branding/assets/kernelx-nord-wallpaper.png", optimize=True)
+if __name__ == "__main__":
+    main()

@@ -393,3 +393,17 @@ PASS: user-selected PHP extension dry run
 PASS: user-state operation logging
 PASS: no optional packages installed during tests
 All Phase 4 acceptance checks passed. Log: /home/debian/KernelX/logs/phase4-dev-manager-test.log
+KernelX Developer Manager acceptance checks: 2026-12-17T09:50:57+05:30
+PASS: shell syntax
+PASS: help, list, and status commands
+PASS: interactive menu and exit selection
+PASS: removal simulation refuses unrelated reverse-dependency removals
+Package nodejs candidate 18.19.1+dfsg-6ubuntu5 is not available for ARM64 (architecture: amd64).
+FAIL: Debian 13 ARM64 package compatibility: node
+KernelX Developer Manager acceptance checks: 2026-12-17T09:58:44+05:30
+PASS: shell syntax
+PASS: help, list, and status commands
+PASS: interactive menu and exit selection
+PASS: removal simulation refuses unrelated reverse-dependency removals
+Package nodejs candidate 18.19.1+dfsg-6ubuntu5 is not available for ARM64 (architecture: amd64).
+FAIL: Debian 13 ARM64 package compatibility: node

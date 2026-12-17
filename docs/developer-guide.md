@@ -1,6 +1,6 @@
 # Developer tools
 
-For complete usage details, see [Developer Manager](developer-manager.md) and [Optional Environments](optional-environments.md).
+For complete usage details, see [KernelX Hub environments](developer-manager.md) and [Optional Environments](optional-environments.md).
 
 The KernelX base image includes `kernelx-dev`, a small Bash command-line manager. It does not include language toolchains. Every environment is an opt-in Debian 13 ARM64 package profile.
 

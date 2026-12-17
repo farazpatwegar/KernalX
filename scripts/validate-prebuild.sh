@@ -57,9 +57,9 @@ for file in \
   config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml \
   config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml \
   config/includes.chroot/etc/skel/.config/xfce4/helpers.rc \
-  config/includes.chroot/usr/share/backgrounds/kernelx-nord.png \
+  config/includes.chroot/usr/share/backgrounds/kernelx-default.png \
   config/includes.chroot/usr/share/plymouth/themes/kernelx/kernelx.plymouth \
-  config/includes.chroot/usr/share/applications/kernelx-dev.desktop \
+  config/includes.chroot/usr/share/applications/kernelx-hub.desktop \
   config/includes.chroot/usr/lib/os-release config/includes.chroot/usr/local/bin/kernelx-dev; do
   [[ -s "$ROOT_DIR/$file" ]] || fail "missing staged integration: $file"
 done
@@ -97,10 +97,14 @@ rg -Fq 'boot=live components memtest noapic noapm nodma nomce nosmp nosplash vga
 rg -Fq 'user-fullname=\"KernelX Live User\"' "$ROOT_DIR/auto/config" || fail 'live user full name is not correctly quoted in the boot command line'
 rg -q 'persistence' "$ROOT_DIR/auto/config" || fail 'persistence readiness boot option is missing'
 rg -q 'NetworkManager.service' "$ROOT_DIR/config/hooks/live/0100-kernelx-desktop.hook.chroot" || fail 'NetworkManager is not enabled in target'
+for program in kx kernelx-hub kernelx-palette kernelx-stats kernelx-session kernelx-wallpaper; do
+  [[ -x "$ROOT_DIR/config/includes.chroot/usr/local/bin/$program" ]] || fail "KernelX program missing or not executable: $program"
+done
+[[ -s "$ROOT_DIR/config/includes.chroot/usr/lib/systemd/system/kernelx-installed-cleanup.service" ]] || fail 'installed-system autologin cleanup unit is missing'
 pass 'Bootloader, live user, desktop, networking, persistence, manager, and branding inputs exist'
 rg -q 'desktop-image: "splash.png"' "$ROOT_DIR/config/bootloaders/grub-pc/theme.txt" || fail 'GRUB theme does not reference its staged splash image'
 rg -q 'desktop-image: "\.\./splash.png"' "$ROOT_DIR/config/bootloaders/grub-pc/live-theme/theme.txt" || fail 'live GRUB theme does not reference its staged splash image'
-cmp -s "$ROOT_DIR/branding/assets/kernelx-nord-wallpaper.png" "$ROOT_DIR/config/bootloaders/grub-pc/splash.png" || fail 'GRUB splash does not match the source KernelX wallpaper'
+cmp -s "$ROOT_DIR/branding/assets/kernelx-default-wallpaper.png" "$ROOT_DIR/config/bootloaders/grub-pc/splash.png" || fail 'GRUB splash does not match the source KernelX wallpaper'
 pass 'GRUB theme splash references resolve to the reproducibly staged PNG'
 # The copies shipped in the chroot must match all manager scripts and manifests under source control.
 for source in "$ROOT_DIR"/scripts/dev/*.sh "$ROOT_DIR/scripts/dev/kernelx-dev"; do

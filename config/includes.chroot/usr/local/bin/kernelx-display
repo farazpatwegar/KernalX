@@ -2,8 +2,8 @@
 # kernelx-display 1 (normal) | 2 (HiDPI / Retina)
 set -eu
 case "${1:-}" in
-  1) cursor=24; wm=KernelX-Nord ;;
-  2) cursor=48; wm=KernelX-Nord ;;
+  1) cursor=24; wm=KernelX ;;
+  2) cursor=48; wm=KernelX ;;
   *) echo 'Usage: kernelx-display 1|2' >&2; exit 2 ;;
 esac
 xfconf-query -c xsettings -p /Gdk/WindowScalingFactor -n -t int -s "$1"

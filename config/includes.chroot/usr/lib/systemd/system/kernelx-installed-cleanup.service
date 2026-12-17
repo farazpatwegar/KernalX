@@ -1,0 +1,12 @@
+[Unit]
+Description=Remove live-session autologin on installed KernelX systems
+ConditionKernelCommandLine=!boot=live
+ConditionPathExists=/etc/lightdm/lightdm.conf.d/50-kernelx-live.conf
+Before=lightdm.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/rm -f /etc/lightdm/lightdm.conf.d/50-kernelx-live.conf
+
+[Install]
+WantedBy=graphical.target

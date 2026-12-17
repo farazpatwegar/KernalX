@@ -7,7 +7,7 @@ This checklist distinguishes configuration review from runtime acceptance. A che
 - [x] Debian 13 Trixie / ARM64 metadata and package candidates checked.
 - [x] Host-only build dependencies separated from target lists.
 - [x] Optional developer environments absent from base ISO lists.
-- [x] Xfce, LightDM, NetworkManager, PipeWire, user defaults, and Nord styling configured.
+- [x] Xfce, LightDM, NetworkManager, PipeWire, user defaults, and KernelX styling configured.
 - [x] Original KernelX logo and wallpaper added; GRUB/Plymouth/OS release branding configured.
 - [x] ARM64 UEFI GRUB, live account, persistence readiness, and SquashFS configured.
 - [x] Debian Installer live mode enabled; installation can prompt for an individual user account.
@@ -22,7 +22,7 @@ This checklist distinguishes configuration review from runtime acceptance. A che
 - [ ] Run the gated build command and preserve the build log.
 - [ ] Confirm output is `output/KernelX-OS-1.0.0-arm64.iso`; calculate SHA-256 and verify it.
 - [ ] Inspect the ISO system area/El Torito UEFI entries and package contents.
-- [ ] Boot in UTM on Apple Silicon and verify live-user desktop, LightDM, Firefox ESR, network, audio, file manager, power manager, a Docklike taskbar with Whisker menu, branding, and optional manager.
+- [ ] Boot in UTM on Apple Silicon and verify live-user desktop, LightDM, Firefox ESR, network, audio, file manager, power manager, the dock, status bar, command palette, KernelX Hub, branding, and no autologin on the installed system.
 - [ ] Test persistence on disposable virtual media; do not test using valuable disks.
 - [ ] Measure ISO size, boot time, idle RAM/CPU/services, and report measured vs expected performance.
 - [ ] Boot the installer on ARM64 UTM/hardware; verify account creation, disk selection, installed system boot, and KernelX branding.

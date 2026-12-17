@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- New Graphite & Volt identity: GTK and window themes, logo, boot artwork, wallpapers, terminal colours and shell prompt.
+- New layout: left dock and bottom status bar. New command palette, KernelX Hub (replaces the Developer Manager window and the Setup menu entry) and `kx` command.
+- Fixed: installed systems kept the live account autologin; Debian base-files upgrades could overwrite the KernelX `os-release`; a bare Super shortcut conflicted with Super+letter shortcuts.
+- Added SPICE/QEMU guest tools, archive handling and XDG utilities.
+
+## Unreleased
+
 - Fixed common install failures: missing or cdrom-only APT sources, over-estimated disk needs, apt locks, stale lists and users without sudo. Added `kernelx-dev repair`.
 - Added PostgreSQL, MariaDB, Redis and SQLite; Laravel PHP extensions; category tabs.
 - Security: firewall on by default, automatic security updates, AppArmor, kernel hardening, screen locker, `kernelx-security`.

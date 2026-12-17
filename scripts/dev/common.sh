@@ -21,6 +21,7 @@ Usage:
 
 Environments: node python java php cpp rust go react-native android docker
 Optional tools: terminal-tools editors github-cli podman pipx pnpm
+Databases: postgresql mariadb redis sqlite
 Installations use Debian 13 ARM64 packages and always ask before changing the system.
 HELP
 }

@@ -2,10 +2,12 @@
 <channel name="xfce4-terminal" version="1.0">
   <property name="font-name" type="string" value="JetBrains Mono 11"/>
   <property name="font-use-system" type="bool" value="false"/>
-  <property name="color-foreground" type="string" value="#d8dee9"/>
-  <property name="color-background" type="string" value="#242933"/>
-  <property name="color-cursor" type="string" value="#88c0d0"/>
-  <property name="color-palette" type="string" value="#3b4252;#bf616a;#a3be8c;#ebcb8b;#81a1c1;#b48ead;#88c0d0;#e5e9f0;#4c566a;#bf616a;#a3be8c;#ebcb8b;#81a1c1;#b48ead;#8fbcbb;#eceff4"/>
+  <property name="color-foreground" type="string" value="#e6e9ef"/>
+  <property name="color-background" type="string" value="#0f1115"/>
+  <property name="color-cursor" type="string" value="#c6f24e"/>
+  <property name="color-palette" type="string" value="#1d222b;#ff6b6b;#c6f24e;#ffb454;#6ea8ff;#b39bff;#4fd6c9;#c9ced9;#5c6576;#ff8a8a;#d8fb7c;#ffcb85;#94c0ff;#cbbaff;#7ee6dc;#f5f7fa"/>
   <property name="misc-menubar-default" type="bool" value="false"/>
   <property name="scrolling-bar" type="string" value="TERMINAL_SCROLLBAR_NONE"/>
+  <property name="misc-default-geometry" type="string" value="100x28"/>
+  <property name="misc-cursor-shape" type="string" value="TERMINAL_CURSOR_SHAPE_IBEAM"/>
 </channel>

@@ -1,16 +1,24 @@
 #!/bin/sh
-# First-login setup: per-monitor wallpaper and HiDPI detection. Never overrides later choices.
-set -eu
-stamp="${XDG_CONFIG_HOME:-$HOME/.config}/kernelx/initialized"
+# First-login setup. Never overrides later choices.
+set -u
+config="${XDG_CONFIG_HOME:-$HOME/.config}/kernelx"
+stamp="$config/initialized"
 [ -e "$stamp" ] && exit 0
+mkdir -p "$config" "$HOME/Projects"
 sleep 2
-/usr/local/bin/kernelx-wallpaper peaks
-width="$(xrandr --query | awk '/\*/ {split($1, a, "x"); print a[1]; exit}')"
-if [ "${width:-0}" -ge 3000 ]; then /usr/local/bin/kernelx-display 2; fi
-# Added on top of Xfce's default shortcuts.
-shortcut() { xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/$1" -n -t string -s "$2"; }
-shortcut Super_L xfce4-popup-whiskermenu
+ok=true
+/usr/local/bin/kernelx-wallpaper horizon || ok=false
+width="$(xrandr --query 2>/dev/null | awk '/\*/ {split($1, a, "x"); print a[1]; exit}')"
+if [ "${width:-0}" -ge 3000 ]; then /usr/local/bin/kernelx-display 2 || ok=false; fi
+# Added on top of Xfce's default shortcuts. A bare Super binding is deliberately
+# avoided: it grabs the key and breaks every Super+letter combination.
+shortcut() { xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/$1" -n -t string -s "$2" || ok=false; }
+shortcut '<Super>space' kernelx-palette
+shortcut '<Super>Return' xfce4-terminal
 shortcut '<Super>e' thunar
-shortcut '<Super>d' kernelx-dev-manager
+shortcut '<Super>d' 'kernelx-hub environments'
+shortcut '<Super>h' 'kernelx-hub overview'
+shortcut '<Super>a' xfce4-popup-whiskermenu
 shortcut '<Primary><Shift>Escape' xfce4-taskmanager
-touch "$stamp"
+# Retry at the next login if anything failed (for example xfconf not ready yet).
+if $ok; then touch "$stamp"; fi

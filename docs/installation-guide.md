@@ -22,7 +22,7 @@ The script checks the SHA-256 file if present, refuses internal disks and asks y
 
 ## First login
 
-Open **KernelX Setup** from the start menu to update packages, set the time zone, enable a firewall or add developer tools. If everything looks tiny or huge, run `kernelx-display 2` or `kernelx-display 1`.
+Open **KernelX Hub → System** (`Super+H`) to update packages, check the firewall or set the time zone; add developer tools under Environments. If everything looks tiny or huge, run `kernelx-display 2` or `kernelx-display 1`.
 
 ## Live session
 
@@ -30,7 +30,7 @@ The configured image targets ARM64 UEFI systems, including Apple Silicon virtual
 
 To install KernelX OS to a disk, choose the KernelX graphical installer entry in GRUB. If the installer starts, follow its prompts to select language, region, keyboard, disk layout, and create your own account and password. Use those installer-created credentials on the installed system; the live account is not the installed account. Review the selected target disk carefully before confirming partitioning; installation writes to that disk. The installer is configured, but successful installation and first boot are not yet verified for this release candidate.
 
-Networking uses NetworkManager; connect through the panel applet. Audio uses PipeWire and the Xfce PulseAudio-compatible panel plugin. Thunar provides file management. A single bottom taskbar (Whisker menu, pinned and running apps, tray, clock) is set up for each new user through the Xfce skeleton configuration. Power management follows Xfce defaults.
+Networking uses NetworkManager; connect through the status bar applet. Audio uses PipeWire and the Xfce PulseAudio-compatible panel plugin. Thunar provides file management. A left dock (pinned and running apps) and a bottom status bar (menu, workspaces, system stats, search, tray, clock) are set up for each new user through the Xfce skeleton configuration. Power management follows Xfce defaults.
 
 Firefox ESR is the default web browser and is available from the desktop application menu.
 
@@ -38,4 +38,4 @@ Persistence support is enabled in the boot configuration, but this does not crea
 
 ## Optional development tools
 
-Use `kernelx-dev` to install individual environments after boot. For example, `kernelx-dev install python`; the manager checks compatibility and asks before making package changes. See [Developer Manager](developer-manager.md) and [Optional Environments](optional-environments.md).
+Use `kernelx-dev` to install individual environments after boot. For example, `kernelx-dev install python`; the manager checks compatibility and asks before making package changes. See [environments](developer-manager.md) and [Optional Environments](optional-environments.md).

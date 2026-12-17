@@ -1,0 +1,51 @@
+/* KernelX "Graphite & Volt". Widgets come from GTK's dark theme; identity goes on top. */
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
+
+@define-color theme_bg_color #14171d;
+@define-color theme_fg_color #e6e9ef;
+@define-color theme_base_color #0f1115;
+@define-color theme_text_color #e6e9ef;
+@define-color theme_selected_bg_color #c6f24e;
+@define-color theme_selected_fg_color #10130a;
+@define-color kx_raised #1d222b;
+@define-color kx_hover #272e39;
+@define-color kx_border #2a313c;
+@define-color kx_muted #8b94a7;
+
+window.background, dialog, notebook > stack, .view.sidebar, popover.background { background-color: @theme_bg_color; color: @theme_fg_color; }
+.view, textview text, treeview.view, iconview { background-color: @theme_base_color; color: @theme_text_color; }
+headerbar, .titlebar, toolbar, menubar { background: @theme_bg_color; border-color: @kx_border; box-shadow: none; }
+button { background-image: none; background-color: @kx_raised; color: @theme_fg_color; border: 1px solid @kx_border; border-radius: 8px; box-shadow: none; text-shadow: none; -gtk-icon-shadow: none; }
+button:hover { background-image: none; background-color: @kx_hover; }
+button:checked, button:active { background-image: none; background-color: @kx_hover; border-color: #475166; }
+button:disabled { color: #5a6275; background-color: @theme_bg_color; }
+button.suggested-action { background-image: none; text-shadow: none; background-color: #c6f24e; color: #10130a; border-color: #c6f24e; font-weight: bold; }
+button.suggested-action:hover { background-image: none; background-color: #d4fa6e; }
+button.destructive-action { background-image: none; background-color: transparent; color: #ff8585; border-color: #53323a; }
+button.flat, headerbar button.titlebutton { background-color: transparent; border-color: transparent; }
+entry { background-image: none; background-color: @theme_base_color; color: @theme_fg_color; border: 1px solid @kx_border; border-radius: 8px; box-shadow: none; min-height: 32px; }
+entry:focus { border-color: #c6f24e; box-shadow: 0 0 0 1px rgba(198, 242, 78, 0.35); }
+*:selected, selection { background-color: #c6f24e; color: #10130a; }
+menu, .context-menu { background-color: @theme_bg_color; border: 1px solid @kx_border; padding: 6px; }
+menuitem { border-radius: 6px; padding: 5px 10px; }
+menuitem:hover { background-color: @kx_hover; color: @theme_fg_color; }
+tooltip.background { background-color: #05060a; border-radius: 8px; }
+tooltip label { color: @theme_fg_color; }
+progressbar > trough, levelbar > trough { background-color: @kx_raised; border-color: @kx_border; }
+progressbar > trough > progress { background-color: #c6f24e; border-color: #c6f24e; }
+switch:checked { background-color: #c6f24e; border-color: #c6f24e; }
+scrollbar slider { background-color: #3a4352; border-radius: 8px; }
+
+/* Status bar and dock */
+.xfce4-panel.background { background-color: rgba(10, 12, 16, 0.94); color: @theme_fg_color; border: 1px solid rgba(255, 255, 255, 0.07); }
+.xfce4-panel button { background: transparent; border: none; border-radius: 8px; margin: 1px; padding: 1px 7px; min-width: 20px; min-height: 20px; color: @theme_fg_color; }
+.xfce4-panel button:hover { background-color: rgba(230, 233, 239, 0.10); }
+.xfce4-panel button:checked, .xfce4-panel button:active { background-color: rgba(198, 242, 78, 0.16); }
+#pager-buttons button, .xfce4-panel #XfcePager button { min-width: 18px; }
+#pager-buttons button:checked { background-color: #c6f24e; color: #10130a; }
+
+.xfce4-panel frame > border, .xfce4-panel frame { border: none; box-shadow: none; }
+
+/* Start menu */
+#whiskermenu-window { background-color: @theme_bg_color; border: 1px solid @kx_border; border-radius: 12px; }
+#whiskermenu-window entry { padding: 7px 10px; }

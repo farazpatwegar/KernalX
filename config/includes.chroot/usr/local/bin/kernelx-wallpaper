@@ -21,7 +21,7 @@ esac
 mapfile -t monitors < <(xrandr --query | awk '$2 == "connected" {print $1}')
 (( ${#monitors[@]} )) || monitors=(0)
 for m in "${monitors[@]}"; do
-  for ws in 0 1; do
+  for ws in 0 1 2 3; do
     base="/backdrop/screen0/monitor$m/workspace$ws"
     xfconf-query -c xfce4-desktop -p "$base/last-image" -n -t string -s "$pick"
     xfconf-query -c xfce4-desktop -p "$base/image-style" -n -t int -s 5

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=KernelX Hub
+Comment=Environments, projects, appearance and system
+Exec=kernelx-hub
+Icon=kernelx
+Terminal=false
+Categories=System;Development;
+StartupWMClass=kernelx-hub

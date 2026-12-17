@@ -1,0 +1,5 @@
+Command=/usr/local/bin/kernelx-stats
+UseLabel=0
+Text=
+UpdatePeriod=3000
+Font=JetBrains Mono 9

@@ -18,7 +18,7 @@ The live account is `kernelx`; LightDM is configured for automatic session start
 
 Persistence requires a separate writable persistence medium and a valid `persistence.conf`. It is not available merely by enabling the `persistence` boot parameter.
 
-## Developer Manager
+## Developer environments
 
 Use `kernelx-dev status` to inspect installed profiles. Failed profile checks include missing Debian package candidates, architecture incompatibility, network/DNS failures, insufficient space, or an APT transaction that would remove existing packages. Review the per-user logs under `~/.local/state/kernelx/logs/` (or `/var/log/kernelx/` when writable). APT package state is not changed during `--dry-run`.
 
