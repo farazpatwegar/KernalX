@@ -22,7 +22,7 @@ Usage:
 Environments: node python java php cpp rust go react-native android docker
 Optional tools: terminal-tools editors github-cli podman pipx pnpm
 Databases: postgresql mariadb redis sqlite
-Installations use Debian 13 ARM64 packages and always ask before changing the system.
+Installations use Debian 13 packages and always ask before changing the system.
 HELP
 }
 
@@ -68,8 +68,8 @@ kx_dev_check_platform() {
   [[ ("${ID:-}" == debian || " ${ID_LIKE:-} " == *" debian "*) && "${VERSION_CODENAME:-}" == trixie ]] || {
     echo "Unsupported operating system: Debian 13 is required (found ${PRETTY_NAME:-unknown})." >&2; return 1;
   }
-  [[ "$architecture" == arm64 ]] || {
-    echo "Unsupported architecture: ARM64 is required (found $architecture)." >&2; return 1;
+  [[ "$architecture" == arm64 || "$architecture" == amd64 ]] || {
+    echo "Unsupported architecture: ARM64 or AMD64 is required (found $architecture)." >&2; return 1;
   }
   printf 'Platform: Debian %s, %s\n' "$version" "$architecture"
 }
@@ -181,8 +181,8 @@ kx_dev_check_packages() {
       echo "No Debian 13 package candidate is available for: $package" >&2; return 1;
     }
     arch_line="$(apt-cache show "$package=$candidate" 2>/dev/null | awk '/^Architecture:/ {print $2; exit}')"
-    [[ "$arch_line" == arm64 || "$arch_line" == all ]] || {
-      echo "Package $package candidate $candidate is not available for ARM64 (architecture: ${arch_line:-unknown})." >&2; return 1;
+    [[ "$arch_line" == "$(dpkg --print-architecture)" || "$arch_line" == all ]] || {
+      echo "Package $package candidate $candidate is not available for this computer (architecture: ${arch_line:-unknown})." >&2; return 1;
     }
     printf 'Available: %s %s (%s)\n' "$package" "$candidate" "$arch_line"
   done
