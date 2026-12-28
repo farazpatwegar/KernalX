@@ -5,6 +5,7 @@ import sys
 
 sys.path.insert(0, os.environ.get("KERNELX_LIB") or "/usr/local/lib/kernelx")
 import kxcore  # noqa: E402
+import kxdev  # noqa: E402
 
 LIME, DIM, BOLD, OFF = ("\033[38;5;191m", "\033[2m", "\033[1m", "\033[0m") if sys.stdout.isatty() else ("",) * 4
 HELP = f"""{BOLD}kx{OFF} - KernelX developer command
@@ -17,6 +18,9 @@ HELP = f"""{BOLD}kx{OFF} - KernelX developer command
   kx hub [page]                open KernelX Hub
   kx search                    open the command palette
   kx update                    update the system
+  kx kernel                    KernelX kernel status
+  kx doctor                    check the developer setup
+  kx ports                     list listening ports
 
 templates: {', '.join(kxcore.TEMPLATES)}"""
 
@@ -64,6 +68,13 @@ def main(argv):
         os.execvp("kernelx-hub", ["kernelx-hub", *rest])
     elif command == "search":
         os.execvp("kernelx-palette", ["kernelx-palette"])
+    elif command == "kernel":
+        print("\n".join(kxdev.kernel_report()))
+    elif command == "doctor":
+        for name, ok, hint in kxdev.doctor():
+            print(f"{'ok' if ok else '!!':<4}{name:<16}{'' if ok else hint}")
+    elif command == "ports":
+        os.execvp("ss", ["ss", "-tulpn"])
     elif command == "update":
         return os.system("sudo apt-get update && sudo apt-get full-upgrade") >> 8
     else:

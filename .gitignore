@@ -44,3 +44,7 @@ id_ed25519
 Thumbs.db
 .idea/
 .vscode/
+
+# Kernel build output
+kernel/out/
+__pycache__/
