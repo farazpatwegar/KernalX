@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Build KernelX kernel .deb packages on Debian 13 (ARM64 or AMD64).
+# Build KernelX kernel .deb packages on Debian 13 ARM64.
 # Output: kernel/out/*.deb
 set -Eeuo pipefail
 here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-case "$(dpkg --print-architecture)" in arm64|amd64) ;; *) echo 'Build host must be ARM64 or AMD64.' >&2; exit 1 ;; esac
+[[ "$(dpkg --print-architecture)" == arm64 ]] || { echo 'Build host must be ARM64.' >&2; exit 1; }
 
 sudo apt-get update
 sudo apt-get install -y build-essential bc bison flex libssl-dev libelf-dev \

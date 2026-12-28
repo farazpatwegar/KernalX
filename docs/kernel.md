@@ -16,5 +16,5 @@ The old kernel stays in the GRUB menu. The new kernel is unsigned, so disable Se
 | `kernel/apply.sh` | Adds the driver to a source tree |
 | `kernel/configure.sh` | Merges and verifies options |
 
-The ISO ships the stock Debian kernel unless built with `KERNELX_KERNEL=custom` (see docs/pc.md).
+The ISO still ships the stock Debian kernel. Test this kernel on an installed system first.
 Linux is GPLv2: if you distribute these packages, publish the matching source.
