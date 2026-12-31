@@ -11,11 +11,12 @@ pass() { echo "PASS: $*"; }
 echo "KernelX pre-build validation (non-generating): $(date -Is)"
 command -v rg >/dev/null 2>&1 || fail 'ripgrep (rg) is required on PATH; install the ripgrep build-host dependency'
 pass "ripgrep available at $(command -v rg)"
-[[ "$(dpkg --print-architecture)" == arm64 ]] || fail 'host architecture is not ARM64'
+ARCH="$(dpkg --print-architecture)"
+[[ "$ARCH" == arm64 || "$ARCH" == amd64 ]] || fail 'host architecture is not ARM64 or AMD64'
 . /etc/os-release
 [[ "${VERSION_CODENAME:-}" == trixie ]] || fail 'host is not Debian 13 Trixie'
 pass "Host platform ${PRETTY_NAME}; $(dpkg --print-architecture)"
-if [[ -e "$ROOT_DIR/output/KernelX-OS-1.0.0-arm64.iso" ]]; then
+if [[ -e "$ROOT_DIR/output/KernelX-OS-1.0.0-$ARCH.iso" ]]; then
   pass 'Existing release ISO will be verified and archived by the explicit build wrapper'
 else
   pass 'No existing release ISO'
@@ -73,7 +74,7 @@ rg -Fq 'WebBrowser=firefox' "$ROOT_DIR/config/includes.chroot/etc/skel/.config/x
 greeter_config="$ROOT_DIR/config/includes.chroot/etc/lightdm/lightdm-gtk-greeter.conf"
 rg -Fq 'logo=/usr/share/icons/hicolor/512x512/apps/kernelx.png' "$greeter_config" || fail 'LightDM greeter does not use the KernelX logo'
 rg -Fq 'PRETTY_NAME="KernelX OS 1.0.0"' "$ROOT_DIR/config/includes.chroot/usr/lib/os-release" || fail 'system identity does not use KernelX branding'
-rg -Fq 'KERNELX OS · ARM64' "$ROOT_DIR/config/bootloaders/grub-pc/splash.svg" || fail 'GRUB splash artwork does not use KernelX branding'
+rg -Fq 'KERNELX OS' "$ROOT_DIR/config/bootloaders/grub-pc/splash.svg" || fail 'GRUB splash artwork does not use KernelX branding'
 for installer_template in install_gui.cfg install_start_gui.cfg install_text.cfg install_start_text.cfg; do
   rg -Fq 'KernelX OS' "$ROOT_DIR/config/bootloaders/grub-pc/$installer_template" || fail "installer GRUB template is not KernelX branded: $installer_template"
 done
@@ -125,15 +126,15 @@ external_apt_tmp="$(mktemp -d)"
 trap 'rm -rf "$external_apt_tmp"' EXIT
 mkdir -p "$external_apt_tmp/lists/partial"
 cat > "$external_apt_tmp/sources.list" <<EOF
-deb [arch=arm64] http://deb.debian.org/debian trixie main contrib non-free-firmware
-deb [arch=arm64] http://security.debian.org/debian-security trixie-security main contrib non-free-firmware
+deb [arch=$ARCH] http://deb.debian.org/debian trixie main contrib non-free-firmware
+deb [arch=$ARCH] http://security.debian.org/debian-security trixie-security main contrib non-free-firmware
 EOF
 apt_options=(
   -o "Dir::Etc::sourcelist=$external_apt_tmp/sources.list"
   -o Dir::Etc::sourceparts=-
   -o "Dir::State::lists=$external_apt_tmp/lists"
   -o Dir::State::status=/dev/null
-  -o APT::Architecture=arm64
+  -o "APT::Architecture=$ARCH"
   -o APT::Install-Recommends=false
   -o "Dir::Cache::pkgcache=$external_apt_tmp/pkgcache.bin"
   -o "Dir::Cache::srcpkgcache=$external_apt_tmp/srcpkgcache.bin"
@@ -147,8 +148,8 @@ while IFS= read -r list; do
     candidate="$(apt-cache "${apt_options[@]}" policy "$package" | awk '/Candidate:/ {print $2; exit}')"
     [[ -n "$candidate" && "$candidate" != '(none)' ]] || fail "no package candidate for $package"
     architecture="$(apt-cache "${apt_options[@]}" show "$package=$candidate" 2>/dev/null | awk '/^Architecture:/ {print $2; exit}')"
-    [[ "$architecture" == arm64 || "$architecture" == all ]] || fail "$package candidate is not ARM64/all (${architecture:-unknown})"
-    printf 'APT ARM64 candidate: %-30s %s (%s)\n' "$package" "$candidate" "$architecture"
+    [[ "$architecture" == "$ARCH" || "$architecture" == all ]] || fail "$package candidate is not $ARCH/all (${architecture:-unknown})"
+    printf 'APT candidate: %-30s %s (%s)\n' "$package" "$candidate" "$architecture"
   done < <(awk 'NF && $1 !~ /^#/ {print $1}' "$list")
 done < <(find "$ROOT_DIR/config/package-lists" -maxdepth 1 -name '*.list' -print | sort)
 rg -Fxq 'firefox-esr' "$ROOT_DIR/config/package-lists/desktop.list" || fail 'Firefox ESR is not included as the default browser'
@@ -186,9 +187,9 @@ trap 'rm -rf "$tmp" "$external_apt_tmp"' EXIT
 cp -a "$ROOT_DIR/auto" "$ROOT_DIR/config" "$tmp/"
 (cd "$tmp" && ./auto/config)
 [[ -f "$tmp/config/binary" ]] || fail 'lb config did not generate config/binary'
-rg -q 'LB_ARCHITECTURE="arm64"' "$tmp/config/bootstrap" || fail 'live-build architecture is not arm64'
-rg -q 'LB_IMAGE_TYPE="iso"' "$tmp/config/binary" || fail 'binary image is not ISO'
-rg -q 'LB_BOOTLOADERS="grub-efi"' "$tmp/config/binary" || fail 'UEFI GRUB bootloader not selected'
+rg -q "LB_ARCHITECTURE=\"$ARCH\"" "$tmp/config/bootstrap" || fail "live-build architecture is not $ARCH"
+rg -q 'LB_IMAGE_TYPE="iso(-hybrid)?"' "$tmp/config/binary" || fail 'binary image is not ISO'
+rg -q 'LB_BOOTLOADERS="(grub-pc[ ,])?grub-efi"' "$tmp/config/binary" || fail 'UEFI GRUB bootloader not selected'
 rg -q 'LB_DEBIAN_INSTALLER="live"' "$tmp/config/binary" || fail 'live installer is not enabled'
 rg -q 'LB_CHROOT_FILESYSTEM="squashfs"' "$tmp/config/chroot" || fail 'SquashFS not selected'
 rg -q 'LB_CHROOT_SQUASHFS_COMPRESSION_TYPE="xz"' "$tmp/config/chroot" || fail 'XZ SquashFS compression not selected'
@@ -198,7 +199,7 @@ rg -Fq 'LB_BOOTAPPEND_LIVE="boot=live components quiet splash username=kernelx' 
 rg -Fq 'LB_BOOTAPPEND_LIVE_FAILSAFE="boot=live components memtest noapic noapm nodma nomce nosmp nosplash vga=788 username=kernelx' "$tmp/config/binary" || fail 'generated fail-safe command line does not create the kernelx user'
 rg -Fq 'user-fullname=\"KernelX Live User\"' "$tmp/config/binary" || fail 'generated live boot command line does not preserve the live user full name'
 bash -c 'source "$1"; [[ "$LB_BOOTAPPEND_LIVE" == *username=kernelx* && "$LB_BOOTAPPEND_LIVE" == *"user-fullname=\"KernelX Live User\""* ]]' _ "$tmp/config/binary" || fail 'generated live boot command line does not parse to the intended live user settings'
-pass 'live-build configuration resolves ARM64, ISO, UEFI GRUB, and SquashFS'
+pass "live-build configuration resolves $ARCH, ISO, GRUB, and SquashFS"
 # Build-host prerequisites, resources, and selected package summary.
 "$ROOT_DIR/scripts/dependency-check.sh"
 free_kb="$(df -Pk "$ROOT_DIR" | awk 'NR==2 {print $4}')"

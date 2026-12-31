@@ -11,16 +11,21 @@ fi
 cd "$ROOT_DIR"
 "$ROOT_DIR/scripts/stage-dev-manager.sh"
 "$ROOT_DIR/scripts/apply-branding.sh"
+"$ROOT_DIR/scripts/select-target.sh"
 "$ROOT_DIR/scripts/validate-prebuild.sh"
 free_kb="$(df -Pk "$ROOT_DIR" | awk 'NR==2 {print $4}')"
 (( free_kb >= 20 * 1024 * 1024 )) || { echo 'At least 20 GiB free space is required.' >&2; exit 1; }
 ram_kb="$(awk '/MemTotal:/ {print $2}' /proc/meminfo)"
 # MemTotal is reported in KiB; this is a 4 GiB Linux-visible threshold, not 4 decimal GB.
 (( ram_kb >= 4 * 1024 * 1024 )) || { echo 'At least 4 GiB of Linux-visible RAM (MemTotal) is required; increase the VM allocation and recheck /proc/meminfo before generation.' >&2; exit 1; }
-release="$ROOT_DIR/output/KernelX-OS-1.0.0-arm64.iso"
+ARCH="$(dpkg --print-architecture)"
+release="$ROOT_DIR/output/KernelX-OS-1.0.0-$ARCH.iso"
+# live-build names hybrid (amd64) images differently.
+live_iso="$ROOT_DIR/live-image-$ARCH.iso"
+[[ "$ARCH" != amd64 ]] || live_iso="$ROOT_DIR/live-image-$ARCH.hybrid.iso"
 checksum="${release}.sha256"
 mkdir -p "$ROOT_DIR/output"
-[[ ! -e "$ROOT_DIR/live-image-arm64.iso" ]] || { echo 'Refusing to overwrite a pre-existing live-image-arm64.iso in the project root.' >&2; exit 1; }
+[[ ! -e "$live_iso" ]] || { echo 'Refusing to overwrite a pre-existing live image in the project root.' >&2; exit 1; }
 if [[ -e "$release" || -e "$checksum" ]]; then
   [[ -f "$release" && -f "$checksum" ]] || {
     echo "An ISO/checksum pair is incomplete; refusing to archive or overwrite it: $release" >&2
@@ -119,7 +124,6 @@ fi
 # live-build's binary_iso marker may remain while its root-level output is gone.
 # Preserve that stale marker and let live-build recreate the ISO from binary/.
 binary_iso_marker="$ROOT_DIR/.build/binary_iso"
-live_iso="$ROOT_DIR/live-image-arm64.iso"
 if [[ -f "$binary_iso_marker" && ! -f "$live_iso" ]]; then
   stale_iso_marker="$binary_iso_marker.stale-missing-iso-$(date +%Y%m%d-%H%M%S)-$$"
   [[ ! -e "$stale_iso_marker" ]] || { echo "Refusing to overwrite stale ISO marker archive: $stale_iso_marker" >&2; exit 1; }

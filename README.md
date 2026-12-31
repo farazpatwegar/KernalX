@@ -63,7 +63,7 @@ Networking is managed from the desktop panel. Firefox ESR is available from the 
 
 ## Build from source
 
-Build only on a Debian 13 Trixie ARM64 host (physical or virtual), with working Debian mirror access, at least 4 GiB of Linux-visible RAM, and at least 20 GiB free disk space. macOS and x86_64 are not supported build hosts for this configuration.
+Build on a Debian 13 Trixie ARM64 or AMD64 host (physical or virtual), with working Debian mirror access, at least 4 GiB of Linux-visible RAM, and at least 20 GiB free disk space. macOS is not a supported build host. For x86-64 PCs, see [KernelX on a PC](docs/pc.md).
 
 ```sh
 sudo ./build.sh          # or: sudo ./build.sh --fresh
